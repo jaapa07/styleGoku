@@ -39,6 +39,8 @@ const DICAS = {
   roubo: { teclado: ['Solte o poder que você tomou com', T('U', 'roubo')], toque: ['Solte o poder que você tomou em', T('Tomado', 'roubo')], controle: ['Solte o poder que você tomou com', T('RT', 'roubo')] },
   troca: { teclado: [T('I', 'troca'), 'chama o seu parceiro, até no meio do combo'], toque: [T('Trocar', 'troca'), 'chama o seu parceiro, até no meio do combo'], controle: [T('LT', 'troca'), 'chama o seu parceiro, até no meio do combo'] },
   juntar: { todos: ['Um poder em cima da marca do outro: os dois se juntam'] },
+  ajudar: { todos: ['O amigo caiu: pare ao lado para levantar'] },
+  caido: { todos: ['Você caiu. O amigo pode levantar você'] },
   recado: { todos: [''] },
 };
 /** elogio de cada multiplicador */

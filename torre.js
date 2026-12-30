@@ -1,4 +1,5 @@
 // A torre infinita: um andar atrás do outro, cada vez mais difícil. Cada andar sorteia o lugar, quem aparece e uma regra.
+import { acaso } from './acaso.js';
 import { limite, mix } from './util.js';
 
 const ARENAS = [[15, 26.2], [28.2, 40], [41.2, 52.4], [56.6, 70], [74.6, 92]], TOPO = [98.8, 117.4], RIVAIS = ['barbaro', 'gelo', 'vulcao', 'raio', 'negro', 'sombrio'];
@@ -11,7 +12,7 @@ const REGRAS = [
   { id: 'vidro', nome: 'Vidro: todo mundo cai rápido', de: 5, vida: .45, dano: 1.7 }, { id: 'sombras', nome: 'Só sombras', de: 5, so: ['vulto', 'kokeshi'] }, { id: 'ceu', nome: 'Ataque pelo alto', de: 8, so: ['voador', 'atirador'] },
 ];
 export const forcaDe = n => ({ vida: 1 + .1 * (n - 1), dano: Math.min(4, .95 + .09 * (n - 1)) });
-const sorteio = l => l[Math.floor(Math.random() * l.length)];
+const sorteio = l => l[Math.floor(acaso() * l.length)];
 
 export const TORRE = [{
   nome: 'Primeiro andar', x: 20, gente: 1, vasos: [],
@@ -35,7 +36,7 @@ export const TORRE = [{
         while (fila.length) {
           const vivos = L.inimigos.filter(q => !q.morto); if (vivos.length >= juntos) { yield .2; continue; }
           let i = fila.findIndex(t => vivos.filter(q => q.tipo === t).length < (GENTE[t]?.[2] || 6)); if (i < 0) { yield .3; continue; } const [t] = fila.splice(i, 1); lado = -lado;
-          let x = H.x + lado * (3.2 + 2.6 * Math.random()); if (x < a + .7 || x > b - .7) x = H.x - lado * (3.2 + 2 * Math.random()); const q = J.boneco(t, limite(x, a + .7, b - .7), mix(-1.4, 1.5, Math.random())), v = F.vida * (R?.vida || 1); q.vida *= v; q.vidaMax *= v; yield .34;
+          let x = H.x + lado * (3.2 + 2.6 * acaso()); if (x < a + .7 || x > b - .7) x = H.x - lado * (3.2 + 2 * acaso()); const q = J.boneco(t, limite(x, a + .7, b - .7), mix(-1.4, 1.5, acaso())), v = F.vida * (R?.vida || 1); q.vida *= v; q.vidaMax *= v; yield .34;
         }
         yield () => J.limpo(); J.raios(); J.laminas(); J.treva(0);
       }

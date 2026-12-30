@@ -24,6 +24,10 @@
 <link rel="modulepreload" href="./finais.js">
 <link rel="modulepreload" href="./leva.js">
 <link rel="modulepreload" href="./torre.js">
+<link rel="modulepreload" href="./amigo.js">
+<link rel="modulepreload" href="./rede.js">
+<link rel="modulepreload" href="./acaso.js">
+<link rel="modulepreload" href="./exato.js">
 <link rel="modulepreload" href="./lib/three.module.min.js">
 <link rel="modulepreload" href="./lib/three.core.min.js">
 <link rel="modulepreload" href="./lib/addons/loaders/GLTFLoader.js">
@@ -58,11 +62,14 @@
       <b class="nome"></b>
       <div class="vida"><i class="perda"></i><i class="tem"></i></div>
     </div>
+    <div id="colega" hidden><img alt=""><div><span>Amigo</span><i><b></b></i></div></div>
     <div id="andar" hidden><span>Andar</span><b>1</b><small></small></div>
     <div id="combo" hidden><b>0</b><span>golpes</span><strong class="vezes">x1</strong><div class="tempo"><i></i></div><em></em></div>
     <div id="ouro" hidden><b>10</b><span>Invencível</span></div>
     <div id="siga" hidden><b>Siga</b><svg viewBox="0 0 90 40" aria-hidden="true"><path d="M4 4h16l14 16-14 16H4l14-16z"/><path d="M32 4h16l14 16-14 16H32l14-16z"/><path d="M60 4h16l12 16-12 16H60l14-16z"/></svg></div>
   </div>
+  <div id="seta" aria-hidden="true" hidden><img alt=""><i></i></div>
+  <p id="esperando" role="status" hidden><i></i><span>Esperando o amigo</span></p>
   <p id="grito" aria-live="polite" hidden><b></b><span></span></p>
   <p id="dica" role="status" hidden></p>
   <div id="cartaz" hidden><div><span></span><b></b></div></div>
@@ -113,9 +120,27 @@
     <div id="partida"><div id="fases" role="group" aria-label="Escolha a fase" hidden></div>
       <button type="button" class="grande" id="btJogar">Jogar</button>
       <p id="trava" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#iCadeado"/></svg><span></span></p></div>
+    <button type="button" id="btAmigo" hidden><img alt="" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 11.500a3.700 3.700 0 1 0 0-7.400 3.700 3.700 0 0 0 0 7.400zM16.500 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM1.500 20c0-4.500 3-7 7-7s7 2.500 7 7zM17 20h5.500c0-4-2.300-6.200-5.600-6.200q-1 0-1.800.3c1.300 1.500 1.900 3.500 1.900 5.900z"/></svg><span>Jogar com um amigo</span></button>
+    <p id="notaSala" role="status" hidden></p>
     <button type="button" id="btTeste" hidden>Liberar tudo (teste)</button>
     <p class="deitado so-toque">Fica melhor com a tela deitada</p>
   </section>
+
+  <section id="sala" class="quadro" role="dialog" aria-modal="true" aria-labelledby="tSala" hidden><div>
+    <h2 id="tSala">Jogar com um amigo</h2>
+    <div data-parte="porta" class="porta">
+      <p>Cada um joga no seu aparelho, os dois na mesma luta. Quem cai pode ser levantado pelo outro.</p>
+      <button type="button" class="grande" id="btCria">Criar sala</button>
+      <form id="formEntra"><label for="campoCodigo">Recebeu um código?</label><div><input id="campoCodigo" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="ABC123"><button type="submit">Entrar</button></div></form>
+    </div>
+    <div data-parte="liga" hidden><p class="rodando"><i></i><span id="textoLiga">Só um instante</span></p></div>
+    <div data-parte="codigo" hidden><p>Mande este código para o seu amigo:</p><strong id="codigo"></strong><button type="button" class="grande" id="btConvite">Enviar convite</button><input id="linkConvite" type="text" readonly aria-label="Endereço do convite" hidden><p class="rodando"><i></i>Esperando ele entrar. Deixe esta página aberta.</p><button type="button" class="sairSala">Fechar a sala</button></div>
+    <div data-parte="dentro" hidden><p>Cada um escolhe o seu lutador. Enquanto estão na sala, todos os lutadores ficam liberados.</p><button type="button" class="sairSala">Sair da sala</button></div>
+    <div data-parte="caiu" hidden><p class="rodando"><i></i>Tentando ligar os dois de novo. Quando voltar, a luta recomeça deste ponto.</p><div class="par"><button type="button" class="sigo so-luta">Continuar sozinho</button><button type="button" class="sairSala">Sair da sala</button></div></div>
+    <div data-parte="foi" hidden><p>Você pode seguir a luta sozinho, deste ponto, ou voltar para o início.</p><div class="par"><button type="button" class="sigo so-luta">Continuar sozinho</button><button type="button" class="sairSala">Voltar ao início</button></div></div>
+    <p id="erroSala" role="alert" hidden></p>
+    <button type="button" id="btFechaSala">Voltar</button>
+  </div></section>
 
   <section id="pausa" class="cena quadro" role="dialog" aria-labelledby="tPausa">
     <div class="duas"><div><h2 id="tPausa">Pausa</h2>

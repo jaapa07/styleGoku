@@ -1,4 +1,5 @@
 // Melhorias: entre um trecho e outro a pessoa fica com uma de três. Cada uma muda o jeito de lutar e tem uma etiqueta;
+import { acaso } from './acaso.js';
 // metade delas reage às etiquetas das outras, e é daí que saem as combinações fortes.
 export const ETIQUETAS = {
   veneno: { nome: 'Veneno', cor: '#a4ec3f', funda: '#1f6b2a' },
@@ -39,7 +40,7 @@ export const conta = (tem, tag) => Object.keys(tem).filter(id => MELHORIAS[id].t
 /** com qual das que a pessoa já tem esta combina */
 export const combina = (id, tem) => Object.keys(tem).find(q => q !== id && ((MELHORIAS[id].reage || []).some(t => MELHORIAS[q].tags.includes(t)) || (MELHORIAS[q].reage || []).some(t => MELHORIAS[id].tags.includes(t))));
 /** três sorteadas: nunca as três da mesma etiqueta e, se houver, uma que combine com o que a pessoa já tem */
-export function sorteia(tem, acaso = Math.random) {
-  const livres = Object.keys(MELHORIAS).filter(id => !tem[id] && (!MELHORIAS[id].precisa || MELHORIAS[id].precisa.some(q => tem[q]))), mexe = a => a.map(x => [acaso(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]), fila = mexe(livres), sai = [], tag = id => MELHORIAS[id].tags[0], quantas = t => sai.filter(q => tag(q) === t).length;
+export function sorteia(tem, sorteio = acaso) {
+  const livres = Object.keys(MELHORIAS).filter(id => !tem[id] && (!MELHORIAS[id].precisa || MELHORIAS[id].precisa.some(q => tem[q]))), mexe = a => a.map(x => [sorteio(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]), fila = mexe(livres), sai = [], tag = id => MELHORIAS[id].tags[0], quantas = t => sai.filter(q => tag(q) === t).length;
   const par = fila.find(id => combina(id, tem)); if (par) sai.push(par); for (const id of fila) if (sai.length < 3 && !sai.includes(id) && !quantas(tag(id))) sai.push(id); for (const id of fila) if (sai.length < 3 && !sai.includes(id) && quantas(tag(id)) < 2) sai.push(id); return mexe(sai);
 }

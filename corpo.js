@@ -2,6 +2,7 @@
 // peso ao arrancar e frear, cabeça que segue o rival, respiração, pancada que balança, pés que ficam no chão e cabelo solto.
 import * as THREE from 'three';
 import { limite, giro, TAU } from './util.js';
+import { combinado } from './acaso.js';
 
 /* ---------- contas com giros guardados em vetores (x, y, z, w) ---------- */
 const mul = (o, k, a, i, b, j) => { const ax = a[i], ay = a[i + 1], az = a[i + 2], aw = a[i + 3], bx = b[j], by = b[j + 1], bz = b[j + 2], bw = b[j + 3]; o[k] = aw * bx + ax * bw + ay * bz - az * by; o[k + 1] = aw * by - ax * bz + ay * bw + az * bx; o[k + 2] = aw * bz + ax * by - ay * bx + az * bw; o[k + 3] = aw * bw - ax * bx - ay * by - az * bz; };
@@ -81,7 +82,8 @@ export class Vivo {
   vira(m, t, ritmo) { if (this.novo) return; this.espelha(this.U, this.up); this.uv.fill(0); this.upv.fill(0); this.emenda(.15, m, t, ritmo); this.ov.fill(0); this.opv.fill(0); for (const [q, l] of [[this.inclina, [1, 2]], [this.olha, [0]], [this.tronco, [1, 2]], [this.nuca, [1, 2]], [this.recua, [0]], [this.jeito, [1, 2]]]) for (const i of l) { q.x[i] = -q.x[i]; q.v[i] = -q.v[i]; } }
   /** em que ponto de um movimento em ciclo o corpo já está mais perto da pose de agora: é por ali que se entra nele */
   parecida(m) {
-    const c = this.l.clipes[m], n = this.n, U = this.U, r = c.r; if (this.novo) return 0; let q = 0, melhor = 1e9; this.pesos ??= this.l.nomes.map(x => /^(thigh|calf)/.test(x) ? 3 : /^(pelvis|spine|upperarm|foot)/.test(x) ? 1.5 : /^lowerarm/.test(x) ? 1 : 0);
+    // com um amigo na partida, compara com o movimento que está tocando, e não com o corpo desenhado: cada aparelho desenha num ritmo
+    const c = this.l.clipes[m], n = this.n, e = combinado() && this.l.clipes[this.l.mov], o = e ? limite(Math.round(this.l.t * 60), 0, e.T - 1) * n * 4 : 0, U = e ? e.r.subarray(o, o + n * 4) : this.U, r = c.r; if (e ? this.l.mov === m : this.novo || combinado()) return e ? this.l.t : 0; let q = 0, melhor = 1e9; this.pesos ??= this.l.nomes.map(x => /^(thigh|calf)/.test(x) ? 3 : /^(pelvis|spine|upperarm|foot)/.test(x) ? 1.5 : /^lowerarm/.test(x) ? 1 : 0);
     for (let f = 0; f < c.T - 1; f += 2) { let s = 0; for (let i = 0; i < n; i++) { const p = this.pesos[i]; if (!p) continue; const a = i * 4, b = (f * n + i) * 4; s += p * (1 - Math.abs(U[a] * r[b] + U[a + 1] * r[b + 1] + U[a + 2] * r[b + 2] + U[a + 3] * r[b + 3])); } if (s < melhor) { melhor = s; q = f; } } return q / 60;
   }
   quieto() { for (const m of [this.inclina, this.olha, this.tronco, this.nuca, this.recua, this.jeito]) m.zera(); this.antes = null; for (const s of this.soltos) { s.r.fill(0); s.v.fill(0); } }

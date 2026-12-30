@@ -1,5 +1,6 @@
 // A finalização dos duelos: o tempo para, a câmera gira em volta dos dois e cada lutador termina do jeito dele.
 // É uma receita como as do roteiro: "yield 1" espera um segundo, "yield () => ..." espera acontecer. Qualquer botão pula.
+import { acaso } from './acaso.js';
 import { v, rgb } from './efeitos.js';
 import { GOLPE } from './golpes.js';
 import { limite, mix, suave, sorte, TAU } from './util.js';
@@ -28,7 +29,7 @@ export function* finaliza(J, r, op) {
   /** o poder dele de perto: a última coisa que o rival vê */
   const solta = function* (de = .9) {
     poe(H.x, H.z); H.m = null; H.vai('poder'); H.pw = H.seu; H.fasePoder = 0; H.alvo = null; H.distPoder = Math.max(1.5, H.dist(r)); C.toca('power', { de, mescla: .12, ritmo: 1.7 }); som.carga(.6); if (cam.foco) Object.assign(cam.foco, { z: cam.foco.z * 1.12, zp: cam.foco.zp * 1.06 }); R.toca('tonto', { de: .6, ritmo: .8, volta: true, mescla: .15 });
-    yield () => H.fasePoder || H.estado !== 'poder'; yield () => { const q = H.seu.tp; if (q && !q.f2 && Math.random() < .4) { R.clarao = Math.max(R.clarao, .6); R.vivo.bate(lado, 0, .3, 0); } return !q || q.f2; };
+    yield () => H.fasePoder || H.estado !== 'poder'; yield () => { const q = H.seu.tp; if (q && !q.f2 && acaso() < .4) { R.clarao = Math.max(R.clarao, .6); R.vivo.bate(lado, 0, .3, 0); } return !q || q.f2; };
   };
   /** some num clarão e aparece em outro lugar */
   const pisca = (x, z, cor = H.cor) => { const a = v(H.x, 1, H.z), b = v(x, 1, z); fx.raio(a, b, .16, cor, .26, .35, 12); fx.raio(a, b, .06, BRANCO, .22, .35, 12); fx.impacto(a, 1, cor, null, BRANCO); poe(x, z); H.angV = H.ang; C.clarao = 1; som.choque(); som.lanca(); };
@@ -36,7 +37,7 @@ export function* finaliza(J, r, op) {
     *serpente() {
       yield* bate('baixo', { r: 1.1 }); yield* bate('gancho', { r: 1.1 });
       // a serpente dá a volta no rival e aperta
-      const s = L.t; som.poder('cobra', .9); fx.solte(1.5, t => { const k = t / 1.5, f = suave(0, .1, k) * suave(1, .8, k), ap = 1 - .35 * suave(.55, .8, k), ps = Array.from({ length: 34 }, (_, i) => { const w = i / 33, a = -s * 3 + t * 7 + w * TAU * 2.4; return v(r.x + Math.cos(a) * .72 * g * ap, .15 + (w * 1.7 + .1 * Math.sin(t * 9 + i)) * g * Math.min(1, k * 3), z0 + Math.sin(a) * .62 * g * ap); }); fx.fitas.poe(ps, w => .2 * Math.sin(Math.PI * Math.min(1, w * 1.05 + .06)) ** .5, H.cor, () => f); fx.fitas.poe(ps, w => .08 * Math.sin(Math.PI * w) ** .5, H.miolo, () => f); fx.quadros.poe(ps[33], .7, H.miolo, f); });
+      const s = L.t; som.poder('cobra', .9); fx.solte(1.5, t => { const k = t / 1.5, f = suave(0, .1, k) * suave(1, .8, k), ap = 1 - .35 * suave(.55, .8, k), ps = Array.from({ length: 34 }, (_, i) => { const w = i / 33, a = -s * 3 + t * 7 + w * TAU * 2.4; return v(r.x + Math.cos(a) * .72 * g * ap, .15 + (w * 1.7 + .1 * Math.sin(t * 9 + i)) * g * Math.min(1, k * 3), z0 + Math.sin(a) * .62 * g * ap); }); fx.fitas.poe(ps, w => .2 * Math.pow(Math.sin(Math.PI * Math.min(1, w * 1.05 + .06)), .5), H.cor, () => f); fx.fitas.poe(ps, w => .08 * Math.pow(Math.sin(Math.PI * w), .5), H.miolo, () => f); fx.quadros.poe(ps[33], .7, H.miolo, f); });
       C.toca('guarda2', { volta: true, mescla: .16 }); H.m = null; yield .72; atinge(1, .1, false, .8); yield .4; yield* solta();
     },
     *barbaro() {

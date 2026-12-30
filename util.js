@@ -9,10 +9,10 @@ export const sorte = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; 
 /** aproxima a de b sem depender da taxa de quadros; meia = tempo para andar metade do caminho */
 export const segue = (a, b, meia, dt) => b + (a - b) * Math.pow(.5, dt / meia);
 export const giro = a => { a = (a + Math.PI) % TAU; return (a < 0 ? a + TAU : a) - Math.PI; };
-export const solta = u => 1 - (1 - limite(u)) ** 3;
+export const solta = u => 1 - Math.pow(1 - limite(u), 3);
 /** arrancada de gente: pega velocidade em poucos quadros e vai perdendo até parar */
-export const impulso = (u, a = .16) => { u = limite(u); return u < a ? u * u / a : 1 - (1 - u) ** 2 / (1 - a); };
-export const pula = u => { u = limite(u); const c = 1.9; return 1 + (c + 1) * (u - 1) ** 3 + c * (u - 1) ** 2; };
+export const impulso = (u, a = .16) => { u = limite(u); return u < a ? u * u / a : 1 - Math.pow(1 - u, 2) / (1 - a); };
+export const pula = u => { u = limite(u); const c = 1.9; return 1 + (c + 1) * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
 export const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const cor = h => new THREE.Color(h);
 export const mistura = (a, b, k) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString();

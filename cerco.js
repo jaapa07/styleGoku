@@ -31,12 +31,12 @@ export class Cerco {
   /** o chefe caiu: a lava esfria e vira pedra */
   esfria() { if (this.m.visible && this.fase !== 'frio') { this.fase = 'frio'; this.t = 0; } }
   passo(dt) {
-    const L = this.L, H = L.heroi, chefe = L.inimigos.find(b => b.rival && b.r.chefe); this.t += dt; this.queima = Math.max(0, this.queima - dt); if (chefe?.morto) this.esfria(); if (this.fase === 'frio' || !chefe || !L.ativo || this.cx == null) return;
+    const L = this.L, chefe = L.inimigos.find(b => b.rival && b.r.chefe); this.t += dt; if (chefe?.morto) this.esfria(); if (this.fase === 'frio' || !chefe || !L.ativo || this.cx == null) return;
     if (!this.fase) { this.desde += dt; const p = PASSOS[this.passo_]; if (p && (chefe.vida / chefe.vidaMax <= p.vida || this.desde > p.tempo) && chefe.estado !== 'entra' && chefe.estado !== 'pose') { this.fase = 'aviso'; this.t = 0; this.de = [...L.limites]; this.m.visible = true; L.ev('cerco', { passo: this.passo_ + 1, sobe: false }); } }
     else if (this.fase === 'aviso' && this.t > AVISO) { this.fase = 'sobe'; this.t = 0; L.ev('cerco', { passo: this.passo_ + 1, sobe: true }); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const x = this.cx + s * (PASSOS[this.passo_].meia + .5 + i * .5), z = -1.8 + i * 1.8; L.fx.nuvem(v(x, .4, z), .8, 9, 2, .7, 1); } }
     else if (this.fase === 'sobe') { const q = PASSOS[this.passo_], u = suave(0, 1, this.t / SOBE), [a, b] = this.de; L.limites = [mix(a, Math.max(a, this.cx - q.meia), u), mix(b, Math.min(b, this.cx + q.meia), u)]; this.meia = q.meia; this.dano = q.dano; if (this.t >= SOBE) { this.fase = ''; this.t = 0; this.desde = 0; this.passo_++; } }
     // encostou na beira: queima e volta para dentro
-    if (this.meia && H.vida > 0 && !this.queima && H.y < .3 && H.estado !== 'caido') { const [a, b] = L.limites, e = H.x < a + H.raio + .07 ? 1 : H.x > b - H.raio - .07 ? -1 : 0; if (e) { const r = H.leva(this.dano, { d: { x: e, z: 0 }, forca: 5.2, semDefesa: true, ponto: v(H.x - e * .3, .5, H.z + .1), corDoGolpe: FOGO }); if (r === 'dano') { this.queima = .9; L.fx.nuvem(v(H.x, .5, H.z), .7, 10, 2, .6, 1); L.som.fogo(); L.ev('queimou'); } } }
+    for (const H of L.herois) { H.queima = Math.max(0, (H.queima || 0) - dt); if (this.meia && H.vida > 0 && !H.queima && H.y < .3 && H.estado !== 'caido') { const [a, b] = L.limites, e = H.x < a + H.raio + .07 ? 1 : H.x > b - H.raio - .07 ? -1 : 0; if (e) { const r = H.leva(this.dano, { d: { x: e, z: 0 }, forca: 5.2, semDefesa: true, ponto: v(H.x - e * .3, .5, H.z + .1), corDoGolpe: FOGO }); if (r === 'dano') { H.queima = .9; L.fx.nuvem(v(H.x, .5, H.z), .7, 10, 2, .6, 1); L.som.fogo(); L.ev('queimou'); } } } }
   }
   desenha() {
     if (!this.m.visible) return; const u = this.u, L = this.L, { fumos, riscos, quadros } = L.fx, t = u.tempo.value = L.t, p = PASSOS[Math.min(this.passo_, PASSOS.length - 1)]; let b0 = this.passo_ ? PASSOS[this.passo_ - 1].meia : 99;

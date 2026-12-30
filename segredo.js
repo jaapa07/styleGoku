@@ -1,12 +1,13 @@
 // O segredo da gruta: uma pedra com um brilho dourado nas rachaduras. Três golpes e aparece um baú.
 // Na primeira vez ele guarda o Amuleto do trovão, que fica para sempre. Depois, guarda moedas e vida.
+import { acaso } from './acaso.js';
 import * as THREE from 'three';
 import { TAU, limite, suave, mix, sorte, pula, peca, junta, cor } from './util.js';
 import { v, rgb, HALO, ESTRELA, ANEL, RAIOS } from './efeitos.js';
 import { pedra } from './plantas.js';
 import { bau } from './construcoes2.js';
 
-const OURO = rgb('#ffd23d'), BRANCO = [1, 1, 1], AZUL = rgb('#7fd4ff'), TONS = ['#2b2a6e', '#5d63b8', '#a9b4ee'], ac = (a, b) => a + Math.random() * (b - a);
+const OURO = rgb('#ffd23d'), BRANCO = [1, 1, 1], AZUL = rgb('#7fd4ff'), TONS = ['#2b2a6e', '#5d63b8', '#a9b4ee'], ac = (a, b) => a + acaso() * (b - a);
 const raioG = (e, f) => { const s = new THREE.Shape(); [[.35, 1], [-.62, -.08], [-.06, -.08], [-.34, -1], [.66, .18], [.08, .18]].forEach(([x, y], i) => s[i ? 'lineTo' : 'moveTo'](x * e, y * e)); return new THREE.ExtrudeGeometry(s, { depth: f, bevelEnabled: true, bevelThickness: .008, bevelSize: .008, bevelSegments: 1 }).translate(0, 0, -f / 2); };
 /** o amuleto: um disco de ouro com o raio no meio, dos dois lados */
 export function amuleto() {
@@ -30,14 +31,14 @@ export class Segredo {
     this.todos = [this.pedra, ...this.pedacos, this.bau, this.joia]; for (const o of this.todos) { o.traverse(q => { if (q.isMesh) q.castShadow = q.receiveShadow = true; }); o.visible = false; L.cena.add(o); } this.pedra.position.set(x, 0, z); this.bau.position.set(x, 0, z + .1); this.bau.rotation.y = -.22;
   }
   /** no começo de cada tentativa. novo = a pessoa ainda não tem o amuleto */
-  poe(novo) { this.novo = novo; this.estado = 'pedra'; this.golpes = 0; this.uR.value = this.alvoR = .2; this.treme = this.t = 0; this.pedra.visible = true; this.pedra.rotation.set(0, 0, 0); this.L.vasos.push(this.alvo = { x: this.x, z: this.z, raio: .95, m: this.pedra, quebrado: false, aoBater: () => this.bate() }); }
+  poe(novo) { this.novo = novo; this.quem = null; this.tinido = 0; this.estado = 'pedra'; this.golpes = 0; this.uR.value = this.alvoR = .2; this.treme = this.t = 0; this.pedra.visible = true; this.pedra.rotation.set(0, 0, 0); this.L.vasos.push(this.alvo = { x: this.x, z: this.z, raio: .95, m: this.pedra, quebrado: false, aoBater: () => this.bate() }); }
   bate() {
-    if (this.estado !== 'pedra' || this.treme > .16) return; const L = this.L, H = L.heroi, l = Math.hypot(H.x - this.x, H.z - this.z) || 1, d = { x: (this.x - H.x) / l, z: (this.z - H.z) / l }, p = v(this.x - d.x * .6, .75, this.z - d.z * .6 + .1); this.golpes++; this.treme = .22; this.alvoR = [.2, .5, .85, 1][this.golpes]; L.som.pedra(1); L.fx.lascas(p, 1.1, 14, [...TONS.map(rgb), OURO], .7, { x: -d.x, z: .4 }); L.fx.impacto(p, 1.15, OURO, null, BRANCO); L.fx.poeira(v(this.x, 0, this.z + .4), 1, 8); L.tremor = Math.max(L.tremor, .1); L.som.tin();
+    if (this.estado !== 'pedra' || this.treme > .16) return; const L = this.L, H = L.heroi, l = Math.hypot(H.x - this.x, H.z - this.z) || 1, d = { x: (this.x - H.x) / l, z: (this.z - H.z) / l }, p = v(this.x - d.x * .6, .75, this.z - d.z * .6 + .1); this.quem = H; this.golpes++; this.treme = .22; this.alvoR = [.2, .5, .85, 1][this.golpes]; L.som.pedra(1); L.fx.lascas(p, 1.1, 14, [...TONS.map(rgb), OURO], .7, { x: -d.x, z: .4 }); L.fx.impacto(p, 1.15, OURO, null, BRANCO); L.fx.poeira(v(this.x, 0, this.z + .4), 1, 8); L.tremor = Math.max(L.tremor, .1); L.som.tin();
     if (this.golpes < 3) return; this.estado = 'abre'; this.t = 0; this.alvo.quebrado = true; this.pedra.visible = false; this.bau.visible = true; this.tampa.rotation.x = 0; const c = v(this.x, .7, this.z); L.som.explode(.5); L.som.pedra(1.7); L.som.premio(); L.tremor = Math.max(L.tremor, .32); L.congela = Math.max(L.congela, .1); L.fx.impacto(c, 2.6, OURO, null, BRANCO); L.fx.raios(c, 3.4, 44, OURO, .6, .07); L.fx.anel(v(this.x, .04, this.z), .5, 6, .55, OURO); L.fx.poeira(v(this.x, 0, this.z), 2, 18); L.ev('achouBau', this);
     this.cacos = this.pedacos.map((m, i) => { const a = TAU * i / 11 + ac(-.2, .2), r = ac(.2, .5), e = ac(.2, .42); m.visible = true; m.scale.setScalar(e); m.position.set(this.x + Math.cos(a) * r, .3 + .8 * sorte(i * 3), this.z + Math.sin(a) * r); return { m, e, vx: Math.cos(a) * ac(1.6, 3.4), vz: Math.sin(a) * ac(.6, 1.6), vy: ac(3.2, 6), gx: ac(-9, 9), gz: ac(-9, 9), t: 0, dura: ac(1.6, 2.4) }; });
   }
   passo(dt) {
-    const L = this.L, H = L.heroi; this.t += dt; this.treme = Math.max(0, this.treme - dt); this.uR.value += (this.alvoR - this.uR.value) * Math.min(1, dt * 14);
+    const L = this.L, H = this.quem || L.heroi; this.t += dt; this.treme = Math.max(0, this.treme - dt); this.uR.value += (this.alvoR - this.uR.value) * Math.min(1, dt * 14);
     if (this.estado === 'pedra' && H.vida > 0) { const d = Math.hypot(H.x - this.x, H.z - this.z); if (d < 4.2 && (this.tinido -= dt) <= 0) { this.tinido = 1.9; L.som.tin(); const a = v(this.x + ac(-.5, .4), ac(.45, 1), this.z + .62); L.fx.brilho(a, 1.5, .5, OURO, 1, ESTRELA); L.fx.brilho(a, 1.2, .4, BRANCO, .8, ESTRELA); } }
     for (const q of this.cacos) { q.t += dt; q.vy -= 13 * dt; const p = q.m.position; p.x += q.vx * dt; p.y += q.vy * dt; p.z = Math.max(-3.9, p.z + q.vz * dt); q.m.rotation.x += q.gx * dt; q.m.rotation.z += q.gz * dt; const r = q.e * .45; if (p.y < r) { p.y = r; q.vy = Math.abs(q.vy) > 1.4 ? -q.vy * .34 : 0; q.vx *= .5; q.vz *= .5; q.gx *= .4; q.gz *= .4; } const k = 1 - suave(q.dura - .3, q.dura, q.t); q.m.scale.setScalar(Math.max(.001, q.e * k)); if (q.t > q.dura) { q.m.visible = false; q.foi = true; } } this.cacos = this.cacos.filter(q => !q.foi);
     if (this.estado !== 'abre') return; const t = this.t, c = v(this.x, .62, this.z + .1); this.tampa.rotation.x = -1.95 * pula((t - .42) / .4); if (t > .42 && !this.abriu) { this.abriu = true; L.som.pronto(); L.fx.raios(c, 2.6, 30, OURO, .6, .05); L.fx.brilho(c, 3, .6, OURO, .9); }

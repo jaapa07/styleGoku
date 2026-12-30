@@ -12,6 +12,19 @@ python3 -m http.server 8000
 
 Depois abra `http://localhost:8000`. Não há nada para instalar nem compilar, então a pasta também funciona como está em qualquer hospedagem de site estático.
 
+## Jogar com um amigo pela internet
+
+Cada um joga no seu aparelho, os dois na mesma luta. Vale para todas as fases e para a torre.
+
+1. Os dois abrem o jogo no mesmo endereço (precisa ser um site; abrir por `localhost` só serve para testar).
+2. Um toca em **Jogar com um amigo** e em **Criar sala**, e manda o código ou o convite.
+3. O outro abre o convite, ou digita o código, e toca em **Entrar**.
+4. Cada um escolhe um lutador diferente. Quem criou a sala escolhe a fase e começa.
+
+Quem cai pode ser levantado: o amigo para ao lado por dois segundos. A luta só acaba se os dois caírem. Se a ligação cair, o jogo tenta voltar sozinho e recomeça do mesmo ponto.
+
+O serviço público do [PeerJS](https://peerjs.com) só apresenta um aparelho ao outro; depois a conversa é direta entre os dois, e por isso cada aparelho fica sabendo o endereço de internet do outro. Jogue com quem você conhece. Algumas redes de empresa ou de escola não deixam essa ligação direta acontecer.
+
 ## Comandos
 
 | Ação | Teclado | Controle |
@@ -43,10 +56,13 @@ No celular, os botões aparecem na tela. O botão "Liberar tudo (teste)", na tel
 | `mundo.js`, `montanha.js`, `palacio.js` | Cenários |
 | `tempestade.js`, `sombras.js` | Inimigos e perigos das fases 2 e 3 |
 | `lutadores/`, `retratos/`, `musica/` | Modelos com movimentos, rostos e músicas |
-| `lib/` | three.js |
+| `amigo.js`, `rede.js` | sala, convite e partida com um amigo |
+| `acaso.js`, `exato.js` | sorteio e contas iguais nos dois aparelhos |
+| `lib/` | three.js e PeerJS |
 
 ## Créditos
 
 - Movimentos: parte vem de captura de movimento da Universidade Carnegie Mellon. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 - 3D: [three.js](https://threejs.org), licença MIT ([texto](lib/LICENSE-three.txt)).
+- Ligação entre os aparelhos: [PeerJS](https://peerjs.com), licença MIT ([texto](lib/peerjs/LICENSE.txt)).
 - Letras: Lilita One e Nunito, do Google Fonts, licença SIL Open Font License 1.1.
