@@ -1,8 +1,8 @@
 // Comandos do jogador: teclado, mouse, toque e controle de videogame viram a mesma coisa.
 import { limite } from './util.js';
 
-const TECLAS = { KeyA: 'esq', ArrowLeft: 'esq', KeyD: 'dir', ArrowRight: 'dir', KeyW: 'cima', ArrowUp: 'cima', KeyS: 'baixo', ArrowDown: 'baixo', KeyJ: 'golpe', KeyZ: 'golpe', KeyK: 'poder', KeyX: 'poder', KeyL: 'defesa', KeyC: 'defesa', Space: 'pulo', ShiftLeft: 'esquiva', ShiftRight: 'esquiva', KeyV: 'esquiva', KeyG: 'guarda', KeyE: 'guarda', Digit1: 'op1', Digit2: 'op2', Digit3: 'op3', Numpad1: 'op1', Numpad2: 'op2', Numpad3: 'op3', KeyP: 'pausa', Escape: 'pausa', KeyM: 'mudo' };
-const PEDIDOS = ['golpe', 'poder', 'esquiva', 'guarda', 'pulo'], NOVO = () => ({ golpe: 9, poder: 9, esquiva: 9, guarda: 9, pulo: 9 });
+const TECLAS = { KeyA: 'esq', ArrowLeft: 'esq', KeyD: 'dir', ArrowRight: 'dir', KeyW: 'cima', ArrowUp: 'cima', KeyS: 'baixo', ArrowDown: 'baixo', KeyJ: 'golpe', KeyZ: 'golpe', KeyK: 'poder', KeyX: 'poder', KeyL: 'defesa', KeyC: 'defesa', Space: 'pulo', ShiftLeft: 'esquiva', ShiftRight: 'esquiva', KeyV: 'esquiva', KeyG: 'guarda', KeyE: 'guarda', KeyU: 'roubo', KeyF: 'roubo', KeyI: 'troca', KeyQ: 'troca', Digit1: 'op1', Digit2: 'op2', Digit3: 'op3', Numpad1: 'op1', Numpad2: 'op2', Numpad3: 'op3', KeyP: 'pausa', Escape: 'pausa', KeyM: 'mudo' };
+const PEDIDOS = ['golpe', 'poder', 'esquiva', 'guarda', 'pulo', 'roubo', 'troca'], NOVO = () => ({ roubo: 9, troca: 9, golpe: 9, poder: 9, esquiva: 9, guarda: 9, pulo: 9 });
 
 export function criarControle({ tela, alavanca, base, bola, botoes, em }) {
   // pede = segundos desde o último toque em cada ação; tPoder e tGolpe = há quanto tempo o botão está seguro
@@ -44,8 +44,8 @@ export function criarControle({ tela, alavanca, base, bola, botoes, em }) {
     let g = null; try { g = [...(navigator.getGamepads?.() || [])].find(q => q && q.connected && q.buttons.length > 9); } catch { return null; } if (!g) { antesG = []; return null; }
     const b = g.buttons.map(q => q.pressed || q.value > .5), novo = i => b[i] && !antesG[i]; let x = g.axes[0] || 0, z = g.axes[1] || 0; if (Math.hypot(x, z) < .22) x = z = 0; if (b[14]) x = -1; if (b[15]) x = 1; if (b[12]) z = -1; if (b[13]) z = 1;
     if (b.some(Boolean) || x || z) muda('controle');
-    if (novo(9)) em('pausa'); if (ligado) { if (novo(2)) aperta('golpe'); if (novo(3)) aperta('poder'); if (novo(1)) aperta('esquiva'); if (novo(0)) aperta('pulo'); if (novo(5)) aperta('guarda'); } else { if (novo(0)) em('confirma'); [[12, 'cima'], [13, 'baixo'], [14, 'esq'], [15, 'dir']].forEach(([b, a]) => { if (novo(b)) em('tecla', a); }); }
-    antesG = b; return { x, z, defesa: b[4] || b[6] || b[7], poder: b[3], golpe: b[2] };
+    if (novo(9)) em('pausa'); if (ligado) { if (novo(2)) aperta('golpe'); if (novo(3)) aperta('poder'); if (novo(1)) aperta('esquiva'); if (novo(0)) aperta('pulo'); if (novo(5)) aperta('guarda'); if (novo(7)) aperta('roubo'); if (novo(6)) aperta('troca'); } else { if (novo(0)) em('confirma'); [[12, 'cima'], [13, 'baixo'], [14, 'esq'], [15, 'dir']].forEach(([b, a]) => { if (novo(b)) em('tecla', a); }); }
+    antesG = b; return { x, z, defesa: b[4], poder: b[3], golpe: b[2] };
   }
   const zero = { x: 0, z: 0, defesa: false, poder: false, tPoder: 0, golpe: false, tGolpe: 0, pede: NOVO() };
   return {

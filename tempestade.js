@@ -136,7 +136,7 @@ export const CLASSE = { escudeiro: Escudeiro, voador: Voador, faisca: Faisca };
 export const fazBoneco = (L, tipo, x, z, op) => new (CLASSE[tipo] || BonecoIA)(L, tipo, x, z, op);
 
 /* ---------- raios que caem do céu: o chão avisa e quem ficar no círculo leva, até os inimigos ---------- */
-class Temporal {
+export class Temporal {
   constructor(L, mundo) { Object.assign(this, { L, mundo, l: [], ritmo: null, t: 3 }); L.raioCai = (x, z, op) => this.cai(x, z, op); }
   /** ritmo = [de, até] segundos entre um raio e outro, ou null para parar */
   liga(ritmo, t = 2) { this.ritmo = ritmo; this.t = t; }
@@ -208,7 +208,7 @@ const DO_CEU = {
     this.ang += giro(Math.atan2(q.x - this.x, q.z - this.z) - this.ang) * (1 - Math.pow(.5, dt / .07)); if (C.t < 1.46) { q.x = segue(q.x, limite(H.x, L.limites[0] + .6, L.limites[1] - .6), .05, dt); q.z = segue(q.z, H.z, .05, dt); this.aviso?.poe(q.x, q.z); }
     if (C.t >= S) { this.fase = 1; C.ritmo = 1.1; this.tp = { d: 0, F: C.ev.power.poder_ate - S, x: this.x, z: this.z, ang: Math.atan2(q.x - this.x, q.z - this.z), dist: Math.hypot(q.x - this.x, q.z - this.z), ax: q.x, az: q.z, feitos: 0, t: S }; L.tremor = .3; L.som.poder(this.r.golpe, this.tp.F); this.larga(); }
   },
-  tempoPoder(dt) { const q = this.tp, L = this.L, H = L.heroi, P = this.r.partes; if (!q) return; q.d += dt * 1.1; q.t += dt * 1.1; while (q.feitos < P.length && q.d > P[q.feitos][0]) { const [, dano, r = 1.9] = P[q.feitos++], l = Math.hypot(H.x - q.ax, H.z - q.az) || 1; L.tremor = Math.max(L.tremor, .24); L.temporal?.mundo.relampago(.35, 0); if (l < r + .1) H.leva(dano, { d: { x: (H.x - q.ax) / l, z: (H.z - q.az) / l }, forca: 4, derruba: q.feitos === P.length, quem: null, corDoGolpe: this.cor, noAr: true, segue: q.feitos < P.length }); } if (q.d > q.F + .95) this.tp = null; },
+  tempoPoder(dt) { const q = this.tp, L = this.L, H = L.heroi, P = this.r.partes; if (!q) return; q.d += dt * 1.1; q.t += dt * 1.1; while (q.feitos < P.length && q.d > P[q.feitos][0]) { const [, dano, r = 1.9] = P[q.feitos++], l = Math.hypot(H.x - q.ax, H.z - q.az) || 1; L.tremor = Math.max(L.tremor, .24); L.temporal?.mundo.relampago?.(.35, 0); if (l < r + .1) H.leva(dano, { d: { x: (H.x - q.ax) / l, z: (H.z - q.az) / l }, forca: 4, derruba: q.feitos === P.length, quem: null, corDoGolpe: this.cor, noAr: true, segue: q.feitos < P.length }); } if (q.d > q.F + .95) this.tp = null; },
 };
 
 /* ---------- a sombra que imita quem está jogando ---------- */
@@ -235,7 +235,7 @@ class RivalRaio extends Rival {
   }
   outros(dt, d, olha) {
     const L = this.L, H = L.heroi, C = this.corpo, g = C.grupo;
-    if (this.estado === 'desce') { if (this.te > .5 && !this.pousou) { this.pousou = true; g.visible = true; C.clarao = 1.6; raioDoCeu(L, this.x, this.z, 1.7); L.som.choque(); L.som.trovoada(1, 0); L.temporal?.mundo.relampago(1, 0); L.tremor = .55; C.toca('defend', { de: 1.3, ritmo: .8, mescla: 0 }); C.vivo.pousa(2.4); } }
+    if (this.estado === 'desce') { if (this.te > .5 && !this.pousou) { this.pousou = true; g.visible = true; C.clarao = 1.6; raioDoCeu(L, this.x, this.z, 1.7); L.som.choque(); L.som.trovoada(1, 0); L.temporal?.mundo.relampago?.(1, 0); L.tremor = .55; C.toca('defend', { de: 1.3, ritmo: .8, mescla: 0 }); C.vivo.pousa(2.4); } }
     else if (this.estado === 'some') {
       if (!this.foi && this.te > .14) { this.foi = true; g.visible = false; const a = v(this.x, 1, this.z), b = v(this.destino.x, 1, this.destino.z), s = Math.random() * 99; L.fx.raio(a, b, .2, this.cor, .3, .4, 14, s); L.fx.raio(a, b, .08, BRANCO, .26, .4, 14, s); L.fx.impacto(a, 1.2, this.cor, null, BRANCO); L.som.choque(); L.som.lanca(); this.x = b.x; this.z = b.z; }
       if (this.foi && this.te < .36 && !this.centro) this.mira_(); if (this.foi) { this.x = this.destino.x; this.z = this.destino.z; }
@@ -251,7 +251,7 @@ class RivalRaio extends Rival {
     if (this.tTele <= 0) { this.teleporta(this.furia ? 2 : 1); return true; } return false;
   }
   /** metade da vida: raios em volta dele e o céu inteiro acende */
-  desperta() { const L = this.L; this.chama = true; this.tTele = 5; this.tChuva = 9; for (let i = 0; i < 4; i++) raioDoCeu(L, this.x + [-2.4, 2.4, -1.2, 1.3][i], [-.6, .5, 1.5, -1.6][i], .8); L.fx.anel(v(this.x, .04, this.z), .6, 9, .7, this.cor); L.temporal?.mundo.relampago(1, 0); L.som.trovoada(1, 0); }
+  desperta() { const L = this.L; this.chama = true; this.tTele = 5; this.tChuva = 9; for (let i = 0; i < 4; i++) raioDoCeu(L, this.x + [-2.4, 2.4, -1.2, 1.3][i], [-.6, .5, 1.5, -1.6][i], .8); L.fx.anel(v(this.x, .04, this.z), .6, 9, .7, this.cor); L.temporal?.mundo.relampago?.(1, 0); L.som.trovoada(1, 0); }
   /** vai para o meio do selo e chama os tambores. Enquanto tocam, uma redoma protege: só o poder passa, e nem ele faz os tambores pararem */
   aoCentro() { const [a, b] = this.L.limites; this.teleporta(1); this.centro = true; this.destino = { x: limite(CENTRO, a + .6, b - .6), z: -.35 }; }
   toca() {

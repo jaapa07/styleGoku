@@ -1,6 +1,6 @@
 # Serpente: a trilha do templo
 
-Jogo de luta e ação em 3D que roda no navegador, no computador e no celular. Tem três fases (trilha do bambuzal, montanha da tempestade e castelo das sombras) e seis lutadores, cada um com golpes e poder próprios. O progresso fica guardado no aparelho.
+Jogo de luta e ação em 3D que roda no navegador, no computador e no celular. Tem três fases (trilha do bambuzal, montanha da tempestade e castelo das sombras), uma torre sem fim e seis lutadores, cada um com golpes, poder e finalização próprios. Vencer um chefe toma o poder dele. Dá para levar um segundo lutador e trocar no meio da luta, e dois poderes no mesmo lugar se juntam num efeito novo. O progresso fica guardado no aparelho.
 
 ## Como abrir
 
@@ -19,7 +19,9 @@ Depois abra `http://localhost:8000`. Não há nada para instalar nem compilar, e
 | Andar | WASD ou setas | Alavanca |
 | Golpe | J ou Z | X |
 | Poder (segurar: cura) | K ou X | Y |
-| Defesa | L ou C | LB ou LT |
+| Poder tomado | U ou F | RT |
+| Trocar de lutador | I ou Q | LT |
+| Defesa | L ou C | LB |
 | Pulo | Espaço | A |
 | Esquiva | Shift ou V | B |
 | Guardar os pontos | G ou E | RB |
@@ -33,6 +35,9 @@ No celular, os botões aparecem na tela. O botão "Liberar tudo (teste)", na tel
 | --- | --- |
 | `jogo.js` | Começo do jogo, câmera, telas e andamento das fases |
 | `luta.js`, `golpes.js` | Regras da luta, herói, inimigos e rivais |
+| `poderes.js`, `finais.js` | Junção de dois poderes e finalizações dos chefes |
+| `leva.js` | Escolha da dupla e do poder na tela inicial |
+| `torre.js` | Andares, regras e dificuldade da torre |
 | `lutadores.js`, `fases.js` | Números e textos dos lutadores e das fases |
 | `roteiro.js`, `roteiro2.js`, `roteiro3.js` | O que acontece em cada trecho das três fases |
 | `mundo.js`, `montanha.js`, `palacio.js` | Cenários |

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Serpente: a trilha do templo</title>
-<meta name="claude:search" content="Jogo de luta e ação em 3D no navegador. A pessoa escolhe entre seis lutadores (Serpente, Bárbaro, Cavaleiro do Gelo, Vulcão, Cavaleiro do Raio e Guerreiro Sombrio), cada um com golpes e poder próprios, e libera os novos vencendo. São três fases: a trilha do bambuzal, a montanha da tempestade e o castelo das sombras, com armadilhas, enigmas de luz e um baú escondido. Tem combo, defesa, esquiva, pulo, melhorias, chefes e progresso guardado. Funciona no computador, no celular e com controle.">
+<meta name="claude:search" content="Jogo de luta e ação em 3D no navegador. A pessoa escolhe entre seis lutadores (Serpente, Bárbaro, Cavaleiro do Gelo, Vulcão, Cavaleiro do Raio e Guerreiro Sombrio), cada um com golpes e poder próprios, e libera os novos vencendo. São três fases e uma torre infinita. Quem vence um chefe toma o poder dele, combina poderes e troca de lutador no meio do combo. Tem melhorias, finalizações e progresso guardado. Funciona no computador, no celular e com controle.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=swap">
@@ -20,6 +20,10 @@
 <link rel="modulepreload" href="./lutadores.js">
 <link rel="modulepreload" href="./guardado.js">
 <link rel="modulepreload" href="./fases.js">
+<link rel="modulepreload" href="./poderes.js">
+<link rel="modulepreload" href="./finais.js">
+<link rel="modulepreload" href="./leva.js">
+<link rel="modulepreload" href="./torre.js">
 <link rel="modulepreload" href="./lib/three.module.min.js">
 <link rel="modulepreload" href="./lib/three.core.min.js">
 <link rel="modulepreload" href="./lib/addons/loaders/GLTFLoader.js">
@@ -47,13 +51,14 @@
       <em class="pronto">Poder!</em>
       <span class="pontos"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#iMoeda"/></svg><b>0</b></span>
       <span id="amuleto" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#iAmuleto"/></svg></span>
-      <div id="tem"></div>
+      <div id="levo"><span id="par" hidden><img alt=""><kbd class="so-teclado">I</kbd><kbd class="so-controle">LT</kbd></span><span id="orbe" hidden><span></span><kbd class="so-teclado">U</kbd><kbd class="so-controle">RT</kbd></span><div id="tem"></div></div>
     </div>
     <div id="ele" class="ficha direita" hidden>
       <span class="cara"><img alt=""></span>
       <b class="nome"></b>
       <div class="vida"><i class="perda"></i><i class="tem"></i></div>
     </div>
+    <div id="andar" hidden><span>Andar</span><b>1</b><small></small></div>
     <div id="combo" hidden><b>0</b><span>golpes</span><strong class="vezes">x1</strong><div class="tempo"><i></i></div><em></em></div>
     <div id="ouro" hidden><b>10</b><span>Invencível</span></div>
     <div id="siga" hidden><b>Siga</b><svg viewBox="0 0 90 40" aria-hidden="true"><path d="M4 4h16l14 16-14 16H4l14-16z"/><path d="M32 4h16l14 16-14 16H32l14-16z"/><path d="M60 4h16l12 16-12 16H60l14-16z"/></svg></div>
@@ -69,6 +74,8 @@
       <button type="button" data-acao="esquiva" aria-label="Esquivar"><svg viewBox="0 0 40 40"><path d="M4 12h13v5H4zM1 21h16v5H1zM19 7l17 13-17 13z"/></svg><span>Esquiva</span></button>
       <button type="button" data-acao="pulo" aria-label="Pular"><svg viewBox="0 0 40 40"><path d="M20 3l14 15h-8v9H14v-9H6zM8 32h24v5H8z"/></svg><span>Pulo</span></button>
       <button type="button" data-acao="poder" aria-label="Soltar poder"><i></i><svg viewBox="0 0 40 40"><path d="M23 3L8 23h9l-3 14 17-21h-9z"/></svg><span>Poder</span></button>
+      <button type="button" data-acao="roubo" aria-label="Soltar o poder tomado"><i></i><b></b><span>Tomado</span></button>
+      <button type="button" data-acao="troca" aria-label="Trocar de lutador"><img alt=""><i></i><span>Trocar</span></button>
       <button type="button" data-acao="golpe" aria-label="Golpear"><svg viewBox="0 0 40 40"><path d="M6 15a3.700 3.700 0 0 1 7.200-1.200A3.700 3.700 0 0 1 20 11.500a3.700 3.700 0 0 1 6.800 2.300A3.700 3.700 0 0 1 34 15v9c0 7-5 11-12 11h-4C10 35 6 30 6 24z"/><path class="vinco" d="M13.200 14v7M20 12v9M26.800 14v7M6 22.500h16.500a3.600 3.600 0 0 1 0 7.200H17"/></svg><span>Golpe</span></button>
     </div>
   </div>
@@ -100,7 +107,9 @@
       <dl class="notas"><div><dt>Força</dt><dd></dd></div><div><dt>Rapidez</dt><dd></dd></div><div><dt>Vida</dt><dd></dd></div></dl>
       <ul class="dons"><li><b></b><span></span></li><li><b></b><span></span></li></ul>
     </div>
-    <div id="fila" role="group" aria-label="Escolha o lutador"></div>
+    <div id="menuLeva" role="dialog" aria-labelledby="tLeva" hidden><p class="quem"><b id="tLeva"></b><button type="button" id="btLeva">Pronto</button></p><div id="opcoes" role="group"></div><p id="sobreLeva" aria-live="polite"></p></div>
+    <div id="time"><div id="fila" role="group" aria-label="Escolha o lutador"></div>
+      <div id="leva" hidden><button type="button" class="levado" data-tipo="par"><span class="rostinho"></span><em>Dupla</em></button><button type="button" class="levado" data-tipo="poder"><span class="rostinho"></span><em>Poder</em></button></div></div>
     <div id="partida"><div id="fases" role="group" aria-label="Escolha a fase" hidden></div>
       <button type="button" class="grande" id="btJogar">Jogar</button>
       <p id="trava" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#iCadeado"/></svg><span></span></p></div>
@@ -112,11 +121,12 @@
     <div class="duas"><div><h2 id="tPausa">Pausa</h2>
       <button type="button" class="grande" id="btVoltar">Continuar</button>
       <div class="par"><button type="button" id="btRefaz">Recomeçar deste ponto</button><button type="button" id="btSair">Trocar lutador</button></div>
-      <h3>Ir para</h3><div id="pontos"></div></div>
+      <div id="blocoIr"><h3>Ir para</h3><div id="pontos"></div></div></div>
       <div><h3 id="tMinhas" hidden>Suas melhorias</h3><ul id="minhas"></ul><p id="temAmuleto" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#iAmuleto"/></svg><span><b>Amuleto do trovão</b> Se você cair, ele levanta você uma vez por tentativa.</span></p><h3>Comandos</h3>
-      <ul class="teclas lista so-teclado"><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas: andar</li><li><kbd>J</kbd> ou <kbd>Z</kbd> golpe (três seguidos)</li><li><kbd>J</kbd> correndo ou no ar: voadora</li><li><kbd>J</kbd> seguro: pega todos em volta</li><li><kbd>L</kbd> e <kbd>J</kbd> gancho que joga para cima</li><li><kbd>K</kbd> ou <kbd>X</kbd> poder, com a barra cheia</li><li><kbd>K</kbd> seguro: energia vira vida</li><li><kbd>L</kbd> ou <kbd>C</kbd> defesa, segure</li><li><kbd class="largo">Espaço</kbd> pulo (dois toques: mortal)</li><li><kbd class="largo">Shift</kbd> esquiva (caído: levanta rolando)</li><li><kbd>G</kbd> guarda os pontos do pote</li></ul>
-      <ul class="teclas lista so-controle"><li>Direcional ou alavanca: andar</li><li><kbd>X</kbd> golpe (três seguidos)</li><li><kbd>X</kbd> correndo ou no ar: voadora</li><li><kbd>X</kbd> seguro: pega todos em volta</li><li><kbd>LB</kbd> e <kbd>X</kbd> gancho que joga para cima</li><li><kbd>Y</kbd> poder, com a barra cheia</li><li><kbd>Y</kbd> seguro: energia vira vida</li><li><kbd>LB</kbd> ou <kbd>LT</kbd> defesa, segure</li><li><kbd>A</kbd> pulo (dois toques: mortal)</li><li><kbd>B</kbd> esquiva (caído: levanta rolando)</li><li><kbd>RB</kbd> guarda os pontos do pote</li></ul>
-      <ul class="teclas lista so-toque"><li>Arraste no lado esquerdo para andar</li><li>Três toques em Golpe fazem o combo</li><li>Golpe correndo ou no ar: voadora</li><li>Golpe seguro: pega todos em volta</li><li>Defesa e Golpe: gancho que joga para cima</li><li>Pulo duas vezes: mortal</li><li>Esquiva no chão: levanta rolando</li><li>Segure Defesa para se proteger</li><li>Segure Poder: energia vira vida</li><li>Toque nas moedas para guardar os pontos</li></ul>
+      <ul class="teclas lista so-teclado"><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas: andar</li><li><kbd>J</kbd> ou <kbd>Z</kbd> golpe (três seguidos)</li><li><kbd>J</kbd> correndo ou no ar: voadora</li><li><kbd>J</kbd> seguro: pega todos em volta</li><li><kbd>L</kbd> e <kbd>J</kbd> gancho que joga para cima</li><li><kbd>K</kbd> ou <kbd>X</kbd> poder, com a barra cheia</li><li><kbd>K</kbd> seguro: energia vira vida</li><li><kbd>U</kbd> ou <kbd>F</kbd> poder tomado</li><li><kbd>I</kbd> ou <kbd>Q</kbd> troca com o parceiro</li><li><kbd>L</kbd> ou <kbd>C</kbd> defesa, segure</li><li><kbd class="largo">Espaço</kbd> pulo (dois toques: mortal)</li><li><kbd class="largo">Shift</kbd> esquiva (caído: levanta rolando)</li><li><kbd>G</kbd> guarda os pontos do pote</li></ul>
+      <ul class="teclas lista so-controle"><li>Direcional ou alavanca: andar</li><li><kbd>X</kbd> golpe (três seguidos)</li><li><kbd>X</kbd> correndo ou no ar: voadora</li><li><kbd>X</kbd> seguro: pega todos em volta</li><li><kbd>LB</kbd> e <kbd>X</kbd> gancho que joga para cima</li><li><kbd>Y</kbd> poder, com a barra cheia</li><li><kbd>Y</kbd> seguro: energia vira vida</li><li><kbd>RT</kbd> poder tomado</li><li><kbd>LT</kbd> troca com o parceiro</li><li><kbd>LB</kbd> defesa, segure</li><li><kbd>A</kbd> pulo (dois toques: mortal)</li><li><kbd>B</kbd> esquiva (caído: levanta rolando)</li><li><kbd>RB</kbd> guarda os pontos do pote</li></ul>
+      <ul class="teclas lista so-toque"><li>Arraste no lado esquerdo para andar</li><li>Três toques em Golpe fazem o combo</li><li>Golpe correndo ou no ar: voadora</li><li>Golpe seguro: pega todos em volta</li><li>Defesa e Golpe: gancho que joga para cima</li><li>Pulo duas vezes: mortal</li><li>Esquiva no chão: levanta rolando</li><li>Segure Defesa para se proteger</li><li>Segure Poder: energia vira vida</li><li>Tomado: solta o poder que você tomou</li><li>Trocar: chama o parceiro</li><li>Toque nas moedas para guardar os pontos</li></ul>
+      <p class="miudo">Um poder deixa uma marca no chão por alguns segundos. Solte outro poder em cima dela e os dois se juntam num ataque novo.</p>
       <p class="miudo">Depois do segundo golpe, espere o anel fechar e bata: o terceiro sai três vezes mais forte. Defender no instante do golpe deixa o rival tonto e devolve a bola de fogo.</p>
       <p class="miudo credito">Movimentos gravados com pessoas de verdade pela Universidade Carnegie Mellon: mocap.cs.cmu.edu (NSF EIA-0196217).</p></div>
     </div>

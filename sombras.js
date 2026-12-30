@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { TAU, limite, suave, mix, giro, segue, sorte, solta, peca, junta, caixa, torno, cor, pintura } from './util.js';
 import { v, rgb, HALO, ESTRELA, ANEL, RAIOS } from './efeitos.js';
 import { BonecoIA, Ente, OURO, BRANCO, ROXO } from './luta.js';
-import { CLASSE, DE_FORA, RivalSombra, comum, fazBoneco } from './tempestade.js';
+import { CLASSE, DE_FORA, Temporal, RivalSombra, comum, fazBoneco } from './tempestade.js';
 import { lanterna } from './construcoes.js';
 
 const VIOLETA = rgb('#b060ff'), CLARO = rgb('#e8ccff'), LUZ = rgb('#ffd98a'), ac = (a, b) => a + Math.random() * (b - a), embaralha = l => { for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
@@ -157,6 +157,7 @@ class Espinhos {
 /** o eclipse não pode ficar ligado de uma tentativa para a outra */
 class Lua { constructor(L, mundo) { this.mundo = mundo; this.L = L; L.lua = mundo; } passo() {} desenha() {} limpa() { this.mundo.eclipse = 0; this.mundo.carga = 0; } fim() { this.L.lua = this.L.manchas = this.L.pendulos = this.L.candeias = null; } }
 DE_FORA.perigos.palacio = (L, mundo) => [L.lua && null, new Lua(L, mundo), L.pendulos = new Pendulos(L), L.candeias = new Candeias(L, mundo), new Espinhos(L), L.manchas = new Manchas(L)].filter(Boolean);
+DE_FORA.perigos.torre = (L, mundo) => [...DE_FORA.perigos.palacio(L, mundo), L.temporal = new Temporal(L, mundo)];
 
 /* ---------- Guerreiro Sombrio ---------- */
 /** imagem falsa: some com qualquer golpe */
