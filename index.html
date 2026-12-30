@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Serpente: a trilha do templo</title>
+<meta name="claude:search" content="Jogo de luta e ação em 3D no navegador. A pessoa escolhe entre seis lutadores (Serpente, Bárbaro, Cavaleiro do Gelo, Vulcão, Cavaleiro do Raio e Guerreiro Sombrio), cada um com golpes e poder próprios, e libera os novos vencendo. São três fases: a trilha do bambuzal, a montanha da tempestade e o castelo das sombras, com armadilhas, enigmas de luz e um baú escondido. Tem combo, defesa, esquiva, pulo, melhorias, chefes e progresso guardado. Funciona no computador, no celular e com controle.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=swap">
+<link rel="stylesheet" href="./estilo.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+<link rel="modulepreload" href="./jogo.js">
+<link rel="modulepreload" href="./mundo.js">
+<link rel="modulepreload" href="./luta.js">
+<link rel="modulepreload" href="./tempestade.js">
+<link rel="modulepreload" href="./sombras.js">
+<link rel="modulepreload" href="./efeitos.js">
+<link rel="modulepreload" href="./melhorias.js">
+<link rel="modulepreload" href="./cerco.js">
+<link rel="modulepreload" href="./lutadores.js">
+<link rel="modulepreload" href="./guardado.js">
+<link rel="modulepreload" href="./fases.js">
+<link rel="modulepreload" href="./lib/three.module.min.js">
+<link rel="modulepreload" href="./lib/three.core.min.js">
+<link rel="modulepreload" href="./lib/addons/loaders/GLTFLoader.js">
+</head>
+<body>
+<main id="jogo" data-tela="carga" data-modo="teclado">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="iMoeda" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc72e" stroke="#06231a" stroke-width="2.400"/><circle cx="12" cy="12" r="6" fill="#ffe27a" stroke="#c07a08" stroke-width="1.800"/><path d="M7 5.500a8.500 8.500 0 0 1 5-2" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/></symbol>
+    <symbol id="iPortal" viewBox="0 0 24 24"><path d="M1.500 3.500q10.500 3 21 0v3.700q-10.500 2-21 0zM4 10h16v2.800H4zM5.600 7h3l-.500 14.500H4.700zM15.400 7h3l.900 14.500h-3.400z" fill="#e8442c" stroke="#06231a" stroke-width="1.200" stroke-linejoin="round"/></symbol>
+    <symbol id="iCadeado" viewBox="0 0 24 24"><path d="M7.200 11V8a4.800 4.800 0 0 1 9.600 0v3" fill="none" stroke="#06231a" stroke-width="5.600"/><path d="M7.200 11V8a4.800 4.800 0 0 1 9.600 0v3" fill="none" stroke="#fff" stroke-width="2.600"/><rect x="4" y="10.500" width="16" height="11" rx="2.600" fill="#ffd23d" stroke="#06231a" stroke-width="1.700"/><path d="M12 14.200v3.600" stroke="#06231a" stroke-width="2.400" stroke-linecap="round"/></symbol>
+    <symbol id="iBau" viewBox="0 0 24 24"><path d="M3 11.500C3 7 5.500 4.500 9 4.500h6c3.500 0 6 2.500 6 7z" fill="#b8683a" stroke="#06231a" stroke-width="1.700"/><path d="M3 11.500h18V19a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 19z" fill="#8a4a2c" stroke="#06231a" stroke-width="1.700"/><path d="M7.500 5v15.500M16.500 5v15.500" stroke="#ffd23d" stroke-width="2"/><rect x="9.700" y="9.200" width="4.600" height="5" rx="1.200" fill="#ffd23d" stroke="#06231a" stroke-width="1.300"/></symbol>
+    <symbol id="iAmuleto" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1c2f86" stroke="#ffd23d" stroke-width="3"/><circle cx="12" cy="12" r="11.600" fill="none" stroke="#06231a" stroke-width=".9"/><path d="M14.200 4.500L7.300 13h4.100l-1.700 6.500 7-8.700h-4.200z" fill="#ffe14a" stroke="#06231a" stroke-width=".8" stroke-linejoin="round"/></symbol>
+  </defs></svg>
+  <canvas id="tela" aria-label="Fase em 3D"></canvas>
+  <div id="borda" aria-hidden="true"></div>
+  <div id="voo" aria-hidden="true"></div>
+  <div class="tarja cima" aria-hidden="true"></div><div class="tarja baixo" aria-hidden="true"></div>
+
+  <div id="placar" aria-hidden="true">
+    <div id="eu" class="ficha">
+      <span class="cara"><img src="./retratos/chibi_serpente.webp" alt=""></span>
+      <b class="nome">Serpente</b>
+      <div class="vida"><i class="perda"></i><i class="tem"></i></div>
+      <div class="energia"><i class="tem"></i></div>
+      <em class="pronto">Poder!</em>
+      <span class="pontos"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#iMoeda"/></svg><b>0</b></span>
+      <span id="amuleto" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#iAmuleto"/></svg></span>
+      <div id="tem"></div>
+    </div>
+    <div id="ele" class="ficha direita" hidden>
+      <span class="cara"><img alt=""></span>
+      <b class="nome"></b>
+      <div class="vida"><i class="perda"></i><i class="tem"></i></div>
+    </div>
+    <div id="combo" hidden><b>0</b><span>golpes</span><strong class="vezes">x1</strong><div class="tempo"><i></i></div><em></em></div>
+    <div id="ouro" hidden><b>10</b><span>Invencível</span></div>
+    <div id="siga" hidden><b>Siga</b><svg viewBox="0 0 90 40" aria-hidden="true"><path d="M4 4h16l14 16-14 16H4l14-16z"/><path d="M32 4h16l14 16-14 16H32l14-16z"/><path d="M60 4h16l12 16-12 16H60l14-16z"/></svg></div>
+  </div>
+  <p id="grito" aria-live="polite" hidden><b></b><span></span></p>
+  <p id="dica" role="status" hidden></p>
+  <div id="cartaz" hidden><div><span></span><b></b></div></div>
+
+  <div id="toque">
+    <div id="alavanca"><div id="base"><i id="bola"></i></div></div>
+    <div id="botoes">
+      <button type="button" data-acao="defesa" aria-label="Defender"><svg viewBox="0 0 40 40"><path d="M20 4l13 5v10c0 9-6 14-13 17C13 33 7 28 7 19V9z"/></svg><span>Defesa</span></button>
+      <button type="button" data-acao="esquiva" aria-label="Esquivar"><svg viewBox="0 0 40 40"><path d="M4 12h13v5H4zM1 21h16v5H1zM19 7l17 13-17 13z"/></svg><span>Esquiva</span></button>
+      <button type="button" data-acao="pulo" aria-label="Pular"><svg viewBox="0 0 40 40"><path d="M20 3l14 15h-8v9H14v-9H6zM8 32h24v5H8z"/></svg><span>Pulo</span></button>
+      <button type="button" data-acao="poder" aria-label="Soltar poder"><i></i><svg viewBox="0 0 40 40"><path d="M23 3L8 23h9l-3 14 17-21h-9z"/></svg><span>Poder</span></button>
+      <button type="button" data-acao="golpe" aria-label="Golpear"><svg viewBox="0 0 40 40"><path d="M6 15a3.700 3.700 0 0 1 7.200-1.200A3.700 3.700 0 0 1 20 11.500a3.700 3.700 0 0 1 6.800 2.300A3.700 3.700 0 0 1 34 15v9c0 7-5 11-12 11h-4C10 35 6 30 6 24z"/><path class="vinco" d="M13.200 14v7M20 12v9M26.800 14v7M6 22.500h16.500a3.600 3.600 0 0 1 0 7.200H17"/></svg><span>Golpe</span></button>
+    </div>
+  </div>
+  <button type="button" id="pote" tabindex="-1" aria-label="Guardar os pontos" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#iMoeda"/></svg><b>0</b><span>Guardar<kbd class="guarda so-teclado">G</kbd><kbd class="guarda so-controle">RB</kbd></span></button>
+  <nav id="cantos">
+    <button type="button" id="btSom" aria-label="Som" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l6-5v16l-6-5H4z"/><path class="onda" d="M16.500 8.500q3 3.500 0 7M19 6q5 6 0 12"/><path class="corte" d="M17 9l5 6M22 9l-5 6"/></svg></button>
+    <button type="button" id="btPausa" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M6 5h4.500v14H6zM13.500 5H18v14h-4.500z"/></svg></button>
+  </nav>
+
+  <div id="carga" aria-hidden="true"></div>
+  <section id="inicio" class="cena">
+    <h1><svg id="marca" viewBox="0 0 860 300" role="img" aria-label="Serpente, a trilha do templo">
+      <defs>
+        <linearGradient id="gMarca" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbffd6"/><stop offset=".42" stop-color="#c9f04d"/><stop offset=".58" stop-color="#7fd63a"/><stop offset="1" stop-color="#1f8f45"/></linearGradient>
+        <linearGradient id="gFita" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c8352a"/><stop offset="1" stop-color="#e8642c"/></linearGradient>
+      </defs>
+      <g class="letras" text-anchor="middle" stroke-linejoin="round">
+        <text x="430" y="178" textLength="780" lengthAdjust="spacingAndGlyphs" fill="#06231a" stroke="#06231a" stroke-width="44" transform="translate(0 12)">SERPENTE</text>
+        <text x="430" y="178" textLength="780" lengthAdjust="spacingAndGlyphs" fill="#0f4a34" stroke="#0f4a34" stroke-width="32">SERPENTE</text>
+        <text x="430" y="178" textLength="780" lengthAdjust="spacingAndGlyphs" fill="#fff" stroke="#fff" stroke-width="11">SERPENTE</text>
+        <text x="430" y="178" textLength="780" lengthAdjust="spacingAndGlyphs" fill="url(#gMarca)">SERPENTE</text>
+      </g>
+      <path d="M150 216h588l-26 33 26 33H122l26-33z" fill="#06231a" transform="translate(4 7)"/><path d="M150 214h588l-26 33 26 33H122l26-33z" fill="url(#gFita)"/>
+      <text class="sub" x="432" y="262" text-anchor="middle" fill="#fff">A trilha do templo</text>
+    </svg></h1>
+    <div id="medidor"><p id="quanto" role="status">Abrindo o bambuzal</p><div class="medida"><i id="barra"></i></div><img src="./retratos/chibi_serpente.webp" alt=""></div>
+    <div id="ficha" aria-live="polite">
+      <p class="quem"><b>Serpente</b><span></span></p>
+      <dl class="notas"><div><dt>Força</dt><dd></dd></div><div><dt>Rapidez</dt><dd></dd></div><div><dt>Vida</dt><dd></dd></div></dl>
+      <ul class="dons"><li><b></b><span></span></li><li><b></b><span></span></li></ul>
+    </div>
+    <div id="fila" role="group" aria-label="Escolha o lutador"></div>
+    <div id="partida"><div id="fases" role="group" aria-label="Escolha a fase" hidden></div>
+      <button type="button" class="grande" id="btJogar">Jogar</button>
+      <p id="trava" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#iCadeado"/></svg><span></span></p></div>
+    <button type="button" id="btTeste" hidden>Liberar tudo (teste)</button>
+    <p class="deitado so-toque">Fica melhor com a tela deitada</p>
+  </section>
+
+  <section id="pausa" class="cena quadro" role="dialog" aria-labelledby="tPausa">
+    <div class="duas"><div><h2 id="tPausa">Pausa</h2>
+      <button type="button" class="grande" id="btVoltar">Continuar</button>
+      <div class="par"><button type="button" id="btRefaz">Recomeçar deste ponto</button><button type="button" id="btSair">Trocar lutador</button></div>
+      <h3>Ir para</h3><div id="pontos"></div></div>
+      <div><h3 id="tMinhas" hidden>Suas melhorias</h3><ul id="minhas"></ul><p id="temAmuleto" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#iAmuleto"/></svg><span><b>Amuleto do trovão</b> Se você cair, ele levanta você uma vez por tentativa.</span></p><h3>Comandos</h3>
+      <ul class="teclas lista so-teclado"><li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou setas: andar</li><li><kbd>J</kbd> ou <kbd>Z</kbd> golpe (três seguidos)</li><li><kbd>J</kbd> correndo ou no ar: voadora</li><li><kbd>J</kbd> seguro: pega todos em volta</li><li><kbd>L</kbd> e <kbd>J</kbd> gancho que joga para cima</li><li><kbd>K</kbd> ou <kbd>X</kbd> poder, com a barra cheia</li><li><kbd>K</kbd> seguro: energia vira vida</li><li><kbd>L</kbd> ou <kbd>C</kbd> defesa, segure</li><li><kbd class="largo">Espaço</kbd> pulo (dois toques: mortal)</li><li><kbd class="largo">Shift</kbd> esquiva (caído: levanta rolando)</li><li><kbd>G</kbd> guarda os pontos do pote</li></ul>
+      <ul class="teclas lista so-controle"><li>Direcional ou alavanca: andar</li><li><kbd>X</kbd> golpe (três seguidos)</li><li><kbd>X</kbd> correndo ou no ar: voadora</li><li><kbd>X</kbd> seguro: pega todos em volta</li><li><kbd>LB</kbd> e <kbd>X</kbd> gancho que joga para cima</li><li><kbd>Y</kbd> poder, com a barra cheia</li><li><kbd>Y</kbd> seguro: energia vira vida</li><li><kbd>LB</kbd> ou <kbd>LT</kbd> defesa, segure</li><li><kbd>A</kbd> pulo (dois toques: mortal)</li><li><kbd>B</kbd> esquiva (caído: levanta rolando)</li><li><kbd>RB</kbd> guarda os pontos do pote</li></ul>
+      <ul class="teclas lista so-toque"><li>Arraste no lado esquerdo para andar</li><li>Três toques em Golpe fazem o combo</li><li>Golpe correndo ou no ar: voadora</li><li>Golpe seguro: pega todos em volta</li><li>Defesa e Golpe: gancho que joga para cima</li><li>Pulo duas vezes: mortal</li><li>Esquiva no chão: levanta rolando</li><li>Segure Defesa para se proteger</li><li>Segure Poder: energia vira vida</li><li>Toque nas moedas para guardar os pontos</li></ul>
+      <p class="miudo">Depois do segundo golpe, espere o anel fechar e bata: o terceiro sai três vezes mais forte. Defender no instante do golpe deixa o rival tonto e devolve a bola de fogo.</p>
+      <p class="miudo credito">Movimentos gravados com pessoas de verdade pela Universidade Carnegie Mellon: mocap.cs.cmu.edu (NSF EIA-0196217).</p></div>
+    </div>
+  </section>
+
+  <section id="derrota" class="cena quadro" role="dialog" aria-labelledby="tDerrota">
+    <div><h2 id="tDerrota">Você caiu</h2><p id="faltou"></p>
+      <div id="caminho" aria-hidden="true"><div class="medida"><i class="melhor"></i><i class="feito"></i></div><span class="rosto eu"><img src="./retratos/chibi_serpente.webp" alt=""></span><span class="rosto alvo"></span></div>
+      <button type="button" class="grande" id="btDeNovo">Tentar de novo</button></div>
+  </section>
+
+  <section id="escolha" class="cena" role="dialog" aria-labelledby="tEscolha">
+    <h2 id="tEscolha">Escolha uma melhoria</h2>
+    <div id="cartas"></div>
+  </section>
+
+  <section id="vitoria" class="cena" role="dialog" aria-labelledby="tVitoria">
+    <h2 id="tVitoria">Vitória!</h2>
+    <div id="placarFinal"><b id="nota"></b><div><span>Pontos guardados</span><strong id="ptFinal">0</strong></div><em id="recorde" hidden>Novo recorde!</em></div>
+    <ul id="estrelas"></ul>
+    <dl id="numeros"></dl>
+    <ul id="novos" hidden></ul>
+    <div class="acoes"><button type="button" class="grande" id="btProxima" hidden>Próxima fase</button><button type="button" class="grande" id="btOutra">Jogar de novo</button><button type="button" id="btLutador">Trocar lutador</button></div>
+  </section>
+
+  <div id="cortina" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+</main>
+<script type="module">
+{
+  const letra = () => document.getElementById('jogo').classList.add('letra'); Promise.race([document.fonts.load('172px "Lilita One"', 'SERPENTE'), new Promise(r => setTimeout(r, 1600))]).then(letra, letra);
+  const falhou = m => { document.getElementById('quanto').textContent = m; document.getElementById('medidor').classList.add('parou'); };
+  window.falhou = falhou; const teste = document.createElement('canvas').getContext('webgl2');
+  if (!teste) falhou('Este navegador não abriu o 3D. Tente em outro navegador ou aparelho.');
+  else { teste.getExtension('WEBGL_lose_context')?.loseContext(); import('./jogo.js').catch(e => { console.error(e); falhou('A fase não abriu. Recarregue a página para tentar de novo.'); }); }
+}
+</script>
+</body>
+</html>

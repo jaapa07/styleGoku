@@ -1,0 +1,47 @@
+# Serpente: a trilha do templo
+
+Jogo de luta e ação em 3D que roda no navegador, no computador e no celular. Tem três fases (trilha do bambuzal, montanha da tempestade e castelo das sombras) e seis lutadores, cada um com golpes e poder próprios. O progresso fica guardado no aparelho.
+
+## Como abrir
+
+O jogo precisa de um servidor simples. Abrir o `index.html` com dois cliques não funciona. Com o Python instalado, rode na pasta do projeto:
+
+```bash
+python3 -m http.server 8000
+```
+
+Depois abra `http://localhost:8000`. Não há nada para instalar nem compilar, então a pasta também funciona como está em qualquer hospedagem de site estático.
+
+## Comandos
+
+| Ação | Teclado | Controle |
+| --- | --- | --- |
+| Andar | WASD ou setas | Alavanca |
+| Golpe | J ou Z | X |
+| Poder (segurar: cura) | K ou X | Y |
+| Defesa | L ou C | LB ou LT |
+| Pulo | Espaço | A |
+| Esquiva | Shift ou V | B |
+| Guardar os pontos | G ou E | RB |
+| Pausa | P ou Esc | Start |
+
+No celular, os botões aparecem na tela. O botão "Liberar tudo (teste)", na tela inicial, abre todas as fases e lutadores.
+
+## Onde fica cada coisa
+
+| Arquivo ou pasta | O que é |
+| --- | --- |
+| `jogo.js` | Começo do jogo, câmera, telas e andamento das fases |
+| `luta.js`, `golpes.js` | Regras da luta, herói, inimigos e rivais |
+| `lutadores.js`, `fases.js` | Números e textos dos lutadores e das fases |
+| `roteiro.js`, `roteiro2.js`, `roteiro3.js` | O que acontece em cada trecho das três fases |
+| `mundo.js`, `montanha.js`, `palacio.js` | Cenários |
+| `tempestade.js`, `sombras.js` | Inimigos e perigos das fases 2 e 3 |
+| `lutadores/`, `retratos/`, `musica/` | Modelos com movimentos, rostos e músicas |
+| `lib/` | three.js |
+
+## Créditos
+
+- Movimentos: parte vem de captura de movimento da Universidade Carnegie Mellon. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+- 3D: [three.js](https://threejs.org), licença MIT ([texto](lib/LICENSE-three.txt)).
+- Letras: Lilita One e Nunito, do Google Fonts, licença SIL Open Font License 1.1.
