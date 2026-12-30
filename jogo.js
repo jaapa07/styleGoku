@@ -204,7 +204,7 @@ const J = {
   /** o fim do duelo: a finalização, a queda e o poder que muda de dono. Qualquer botão adianta */
   *termina(r, longa, poder, novo) {
     H.vida = Math.max(1, H.vida);
-    J.cena(true); painel.dica(null); painel.semNumeros(); som.toca(null, { desce: .5 }); const t0 = L.tr, op = { cam, calmo, longa, clarao(c, k) { corClarao = c; clarao = Math.max(clarao, k * (calmo ? .4 : 1)); }, treme }, quer = () => L.tr - t0 > .7 && ['golpe', 'pulo', 'esquiva', 'poder'].some(k => controle.cmd.pede[k] < .1); let pulou = false;
+    J.cena(true); painel.dica(null, true); painel.semNumeros(); som.toca(null, { desce: .5 }); const t0 = L.tr, op = { cam, calmo, longa, clarao(c, k) { corClarao = c; clarao = Math.max(clarao, k * (calmo ? .4 : 1)); }, treme }, quer = () => L.tr - t0 > .7 && ['golpe', 'pulo', 'esquiva', 'poder'].some(k => controle.cmd.pede[k] < .1); let pulou = false;
     const roda = function* (it) { for (const x of it) { if (pulou) return; const a = L.tr; yield () => (pulou ||= quer()) || (typeof x === 'number' ? L.tr - a >= x : x()); } };
     L.bolas = []; yield* roda(finaliza(J, r, op)); if (pulou) { H.tp = null; L.agenda = []; L.congela = 0; } H.vai('cena'); H.m = null; H.corpo.segue('parado', { mescla: .3 }); L.freio = 1; L.escuro = 0; H.gelo = 0; derruba(J, r, op); yield pulou ? .7 : 1.5;
     if (poder) { const F = LUTADORES[poder]; if (novo || !guardado.poder) { guardado.poder = poder; grava(); equipa(); } if (pulou) { fx.raios(v(H.x, 1.1, H.z), 3, 40, rgb(F.cores[1]), .6, .06); som.premio(); } else yield* toma(J, r, F, op); H.roubo = 100; if (novo) { painel.grito('Poder tomado!', F.poder.nome, { cor: F.cores[1], dura: 2, alto: true }); yield 1.3; } else yield .5; }
