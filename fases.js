@@ -2,6 +2,7 @@
 import { CAPITULOS } from './roteiro.js';
 import { CAPITULOS as MONTANHA } from './roteiro2.js';
 import { CAPITULOS as PALACIO } from './roteiro3.js';
+import { CAPITULOS as PANTANO } from './roteiro4.js';
 import { TORRE } from './torre.js';
 
 /** faixa = o que aparece embaixo da marca; vitrine = onde o lutador fica na tela de escolha; precisa = fase que tem de ser vencida antes; elenco = os bonecos que entram nela; pele = a roupa deles; bau = o segredo escondido
@@ -33,8 +34,17 @@ export const FASES = [
       sombrio: ['Quando ele se dividir em três, procure o que tem sombra no chão.', 'No eclipse ninguém toca nele. Acenda as três lanternas e ele cai tonto.', 'Os espinhos nascem onde você está: ande sempre, ou pule.'],
     },
   },
+  {
+    id: 'pantano', nome: 'Pântano dos monstros', curto: 'Pântano', faixa: 'O pântano dos monstros', precisa: 'palacio', texto: ['Entrando no brejo', 'Acordando os monstros'], musica: 'pantano', monstros: ['gosma', 'cascudo', 'olhudo', 'bocarra', 'ogro', 'hidra'], elenco: ['gosma', 'gosminha', 'cascudo', 'olhudo', 'bocarra'], chefe: 'hidra', rivais: ['ogro', 'hidra'], capitulos: PANTANO, mundo: () => import('./pantano.js'),
+    vitrine: { x: 10.6, z: .75, ang: .42 }, venceu: 'Atravessou o pântano e venceu a Hidra', notas: [[112000, 'S'], [88000, 'A'], [52000, 'B'], [0, 'C']],
+    conselhos: {
+      luta: ['O círculo no chão mostra onde o monstro vai cair. Saia dele e bata em seguida.', 'O Cascudo só corre em linha reta. Saia da frente e ele bate na parede.', 'Defenda no último instante para devolver o raio do Olhudo.', 'O cogumelo vermelho estoura nos monstros: bata nele e saia de perto.'],
+      ogro: ['Espere o porrete ficar preso no chão. É aí que você bate mais forte.', 'Pule quando ele bater no chão: a onda passa por baixo.', 'De longe ele joga pedra. Fique perto e saia para o lado.'],
+      hidra: ['A cabeça só leva dano quando está no chão. Espere a mordida e ataque.', 'Quando a cabeça vier varrendo, pule por cima.', 'Fique fora das poças verdes. Elas somem sozinhas.', 'A última cabeça morde duas vezes seguidas. Espere a segunda para atacar.'],
+    },
+  },
   {   // sem fim: o que conta é o andar em que a pessoa chegou
-    id: 'torre', nome: 'Torre infinita', curto: 'Torre', faixa: 'A torre infinita', precisa: 'palacio', torre: true, texto: ['Abrindo a torre', 'Acendendo os andares'], musica: 'palacio', pele: 'sombra', elenco: ['normal', 'atirador', 'pesado', 'vulto', 'kokeshi', 'kokeshinha', 'lanterna', 'escudeiro', 'voador', 'faisca'], chefe: 'sombrio', rivais: [], capitulos: TORRE, mundo: () => import('./palacio.js'),
+    id: 'torre', nome: 'Torre infinita', curto: 'Torre', faixa: 'A torre infinita', precisa: 'palacio', torre: true, texto: ['Abrindo a torre', 'Acendendo os andares'], musica: 'palacio', pele: 'sombra', elenco: ['normal', 'atirador', 'pesado', 'vulto', 'kokeshi', 'kokeshinha', 'lanterna', 'escudeiro', 'voador', 'faisca', 'gosma', 'gosminha', 'cascudo', 'olhudo', 'bocarra'], monstros: ['gosma', 'cascudo', 'olhudo', 'bocarra', 'ogro'], chefe: 'sombrio', rivais: [], capitulos: TORRE, mundo: () => import('./palacio.js'),
     vitrine: { x: 34, z: .75, ang: .42 }, venceu: '', notas: [[0, 'C']], conselhos: { luta: [''], rival: [''] },
   },
 ];

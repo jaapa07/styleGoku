@@ -61,11 +61,15 @@ export const RIVAIS = {
   /** o guarda do corredor: a armadura do Cavaleiro do Gelo sem ninguém dentro */
   negro: { de: 'gelo', nome: 'Armadura Vazia', titulo: 'Guarda do corredor', sombra: 'negro', cores: ['#ffe9ff', '#d04bff', '#3a0a5a'], contorno: '#d79bff', tinta: [[.006, .004, .014], [.10, .055, .20], [.78, .55, 1]], vida: 470, dano: [7, 9, 16], anda: 1.3, ritmo: 1.06, folga: [.4, .95], defende: .42, longe: .5, poder: [6.5, 9], partes: [[.3, 30]], larg: .85, aviso: [.8, .25, 1] },
   sombrio: { de: 'sombrio', titulo: 'Senhor do castelo das sombras', alto: 2.5, vida: 1080, copias: 2, dano: [8, 11, 18], anda: 1.25, ritmo: .98, folga: [.45, 1], defende: .3, longe: .5, poder: [7, 10], partes: [[.48, 14], [.98, 24]], larg: 1.25, chefe: true, grito: 'O eclipse começou', aviso: [.7, .2, 1] },
+  /** os monstros do pântano têm corpo próprio (bicho); como cada um luta está em brejo.js */
+  ogro: { bicho: 'ogro', nome: 'Ogro do Brejo', titulo: 'Guarda do atoleiro', arquivo: 'ogro', cores: ['#e9ffd0', '#8fbf3a', '#2f4a1a'], vida: 1150, alto: 2.6, grito: 'O brejo inteiro treme' },
+  hidra: { bicho: 'hidra', nome: 'Hidra', titulo: 'Dona do pântano', arquivo: 'hidra', cores: ['#fff0c0', '#2fd0b0', '#0f4f6a'], vida: 990, alto: 3.3, chefe: true, ela: true, grito: 'A última cabeça enlouqueceu' },
 };
 /** o poder de cada lutador nas mãos do reflexo dele */
 const REFLEXO = { cobra: [[.36, 12], [1.05, 22]], garras: RIVAIS.barbaro.partes, gelo: [[.3, 30]], lava: [[.38, 16], [.6, 20]], trovao: RIVAIS.raio.partes, sombra: [[.48, 13], [.98, 21]] };
 /** o rival como ele entra na luta. Se for o mesmo lutador que a pessoa escolheu, quem aparece é a sombra dele */
 export function rivalDe(id, heroi) {
+  if (RIVAIS[id].bicho) return { ...RIVAIS[id], id, de: id, estilo: id, contorno: RIVAIS[id].cores[0] };
   const R = RIVAIS[id], de = R.de === 'eu' ? heroi : R.de, F = LUTADORES[de], r = { golpe: F.golpe, marca: F.marca, arquivo: F.arquivo, nome: F.nome, cores: F.cores, contorno: F.contorno, ...R, id, de, estilo: de }; r.partes ??= REFLEXO[F.golpe];
   // na montanha a pessoa já enfrentou o próprio reflexo: se ela joga com o Raio, quem espera no cume é outro
   if (id === 'raio' && heroi === 'raio') return Object.assign(r, { sombra: 'rubro', nome: 'Raio Rubro', titulo: 'A tempestade que ficou', cores: ['#fff0f0', '#ff4a5e', '#7a0a2a'], contorno: '#ff9aa8', tinta: [[.035, .004, .012], [.46, .04, .09], [1, .5, .34]] });

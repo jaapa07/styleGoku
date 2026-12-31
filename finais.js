@@ -10,6 +10,7 @@ export const NOMES = { serpente: 'Abraço da serpente', barbaro: 'Fúria das gar
 
 /** J = o jogo, r = o rival, op = { cam, calmo, clarao(cor, k), treme, longa } */
 export function* finaliza(J, r, op) {
+  if (r.final) return yield* r.final(J, op);
   const { L, H } = J, { cam, calmo } = op, fx = L.fx, som = L.som, C = H.corpo, R = r.corpo, g = r.k || 1; let lado = r.x >= H.x ? 1 : -1; const meio = () => (H.x + r.x) / 2;
   const [A, B] = L.limites, longe = 1.32 * (.6 + .4 * g), cx = limite(meio(), A + 2.4, B - 2.4), z0 = limite((H.z + r.z) / 2, -.9, .7), rx = cx + lado * longe / 2; let hx = cx - lado * longe / 2, hz = z0;
   // fica cada um no seu lugar, de frente para o outro

@@ -387,3 +387,8 @@ kbd.roubo{background:#e2b8ff;box-shadow:inset 0 -.18em 0 #a572cf}kbd.troca{backg
 .na-sala .levado[data-tipo=par]{display:none}
 @media(orientation:landscape){#jogo[data-tela=inicio] #inicio>#notaSala{top:58px}}
 @media(orientation:landscape) and (max-width:760px){#jogo.na-sala #btJogar{font-size:22px;padding-inline:14px}}
+/* cinco botões de fase na mesma linha: o baú sai quando aperta e os nomes cabem inteiros */
+@media(orientation:landscape) and (max-width:1180px){#fases{gap:7px}.fase{padding-inline:clamp(7px,1.05vw,13px);gap:clamp(5px,.7vw,9px)}.fase .bau{display:none}#inicio .grande{padding-inline:clamp(16px,3vw,40px)}#partida{gap:10px}}
+@media(orientation:portrait) and (max-width:620px){#fases{gap:5px}.fase{padding-inline:5px}.fase .bau{display:none}.fase strong{font-size:clamp(11.500px,3.35vw,17px)}.fase small{font-size:12px}}
+@media(orientation:landscape){.fase{position:relative}.fase em{position:absolute;top:-14px;right:-7px;width:25px;height:25px;font-size:19px}.fase .bau{position:absolute;bottom:-8px;right:-5px;width:22px;height:22px;display:block;padding:2px;border-radius:6px;background:var(--fundo)}}
+@media(orientation:landscape) and (max-width:760px){.fase em{width:22px;height:22px;font-size:17px}.fase .bau{display:none}#jogo[data-tela=inicio] #partida{gap:8px}}

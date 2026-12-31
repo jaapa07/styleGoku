@@ -2,14 +2,14 @@
 import { acaso } from './acaso.js';
 import { limite, mix } from './util.js';
 
-const ARENAS = [[15, 26.2], [28.2, 40], [41.2, 52.4], [56.6, 70], [74.6, 92]], TOPO = [98.8, 117.4], RIVAIS = ['barbaro', 'gelo', 'vulcao', 'raio', 'negro', 'sombrio'];
+const ARENAS = [[15, 26.2], [28.2, 40], [41.2, 52.4], [56.6, 70], [74.6, 92]], TOPO = [98.8, 117.4], RIVAIS = ['barbaro', 'gelo', 'vulcao', 'raio', 'negro', 'ogro', 'sombrio'];
 /** quem pode aparecer: a partir de que andar, quanto "custa" e quantos cabem juntos */
-const GENTE = { normal: [1, 1, 6], atirador: [1, 1.5, 2], vulto: [2, 1.8, 3], kokeshi: [3, 2, 2], escudeiro: [4, 2.4, 2], voador: [6, 2, 2], pesado: [4, 3.4, 2], faisca: [7, 2, 3], lanterna: [9, 2.2, 1] };
+const GENTE = { normal: [1, 1, 6], atirador: [1, 1.5, 2], vulto: [2, 1.8, 3], kokeshi: [3, 2, 2], escudeiro: [4, 2.4, 2], voador: [6, 2, 2], pesado: [4, 3.4, 2], faisca: [7, 2, 3], lanterna: [9, 2.2, 1], gosma: [2, 2.2, 2], cascudo: [5, 2.4, 2], olhudo: [6, 2, 2], bocarra: [7, 2.4, 2] };
 /** a regra do andar. de = primeiro andar em que pode sair; so = só estes inimigos; verba, vida, dano = multiplicam */
 const REGRAS = [
   { id: 'raios', nome: 'Chuva de raios', de: 3 }, { id: 'escuro', nome: 'No escuro: acenda as lanternas', de: 4, arena: 4 }, { id: 'laminas', nome: 'Lâminas no caminho', de: 4, arena: 3 },
   { id: 'enxame', nome: 'Enxame: muitos e fracos', de: 3, so: ['normal', 'kokeshinha'], verba: 1.7, vida: .5, juntos: 3 }, { id: 'gigantes', nome: 'Só os grandes', de: 6, so: ['pesado', 'escudeiro'] },
-  { id: 'vidro', nome: 'Vidro: todo mundo cai rápido', de: 5, vida: .45, dano: 1.7 }, { id: 'sombras', nome: 'Só sombras', de: 5, so: ['vulto', 'kokeshi'] }, { id: 'ceu', nome: 'Ataque pelo alto', de: 8, so: ['voador', 'atirador'] },
+  { id: 'vidro', nome: 'Vidro: todo mundo cai rápido', de: 5, vida: .45, dano: 1.7 }, { id: 'sombras', nome: 'Só sombras', de: 5, so: ['vulto', 'kokeshi'] }, { id: 'ceu', nome: 'Ataque pelo alto', de: 8, so: ['voador', 'atirador', 'olhudo'] }, { id: 'monstros', nome: 'Noite dos monstros', de: 6, so: ['gosma', 'cascudo', 'olhudo', 'bocarra'] },
 ];
 export const forcaDe = n => ({ vida: 1 + .1 * (n - 1), dano: Math.min(4, .95 + .09 * (n - 1)) });
 const sorteio = l => l[Math.floor(acaso() * l.length)];

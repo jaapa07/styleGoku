@@ -1,6 +1,6 @@
 # Serpente: a trilha do templo
 
-Jogo de luta e ação em 3D que roda no navegador, no computador e no celular. Tem três fases (trilha do bambuzal, montanha da tempestade e castelo das sombras), uma torre sem fim e seis lutadores, cada um com golpes, poder e finalização próprios. Vencer um chefe toma o poder dele. Dá para levar um segundo lutador e trocar no meio da luta, e dois poderes no mesmo lugar se juntam num efeito novo. O progresso fica guardado no aparelho.
+Jogo de luta e ação em 3D que roda no navegador, no computador e no celular. Tem quatro fases (trilha do bambuzal, montanha da tempestade, castelo das sombras e pântano dos monstros), uma torre sem fim e seis lutadores, cada um com golpes, poder e finalização próprios. Vencer um chefe toma o poder dele. Dá para levar um segundo lutador e trocar no meio da luta, e dois poderes no mesmo lugar se juntam num efeito novo. O progresso fica guardado no aparelho.
 
 ## Como abrir
 
@@ -52,9 +52,10 @@ No celular, os botões aparecem na tela. O botão "Liberar tudo (teste)", na tel
 | `leva.js` | Escolha da dupla e do poder na tela inicial |
 | `torre.js` | Andares, regras e dificuldade da torre |
 | `lutadores.js`, `fases.js` | Números e textos dos lutadores e das fases |
-| `roteiro.js`, `roteiro2.js`, `roteiro3.js` | O que acontece em cada trecho das três fases |
-| `mundo.js`, `montanha.js`, `palacio.js` | Cenários |
-| `tempestade.js`, `sombras.js` | Inimigos e perigos das fases 2 e 3 |
+| `roteiro.js`, `roteiro2.js`, `roteiro3.js`, `roteiro4.js` | O que acontece em cada trecho das quatro fases |
+| `mundo.js`, `montanha.js`, `palacio.js`, `pantano.js` | Cenários |
+| `tempestade.js`, `sombras.js`, `brejo.js` | Inimigos e perigos das fases 2, 3 e 4 |
+| `criatura.js`, `bichos.js`, `monstros/` | Corpo, movimentos e modelos dos seis monstros |
 | `lutadores/`, `retratos/`, `musica/` | Modelos com movimentos, rostos e músicas |
 | `amigo.js`, `rede.js` | sala, convite e partida com um amigo |
 | `acaso.js`, `exato.js` | sorteio e contas iguais nos dois aparelhos |

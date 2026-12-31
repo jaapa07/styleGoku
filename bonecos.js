@@ -31,6 +31,9 @@ const PELES = {
     pesado: { nome: 'Carcereiro', pano: '#e04bc0', pano2: '#5a1058', olho: '#ffffff', olho2: '#c65cff', tabuas: ['#5a4690', '#150d2c'], punho: ['#6a55a8', '#1c1238'], pele: ['#6a5a98', '#261a44'], mascara: ['#e4d8f6', '#ffffff', '#7a3fe0'], lua: '#d04bff', cacos: ['#5a4690', '#2c1f54', '#e4d8f6'] },
   },
 }, vestidos = {};
+/** corpos que não são de palha: os monstros se registram aqui */
+export const CORPOS = {};
+export const fazCorpo = (cena, tipo, pele) => new (CORPOS[tipo] || Boneco)(cena, tipo, pele);
 export const tipoDe = (tipo, pele = '') => { const p = PELES[pele]?.[tipo]; return p ? vestidos[tipo + pele] ??= { ...TIPOS[tipo], ...p, veste: pele } : TIPOS[tipo]; };
 const palha = (claro = '#f0cf7c', escuro = '#a8742e') => { const a = cor(escuro), b = cor(claro); return (x, y, z, nx, ny) => { const g = Math.atan2(z, x), s = .5 + .5 * Math.sin(g * 38 + Math.sin(y * 23 + g * 5) * 1.3); return t.copy(a).lerp(b, limite(.28 + .5 * s + .22 * sorte(Math.round(g * 24) + Math.round(y * 9) * 3))).multiplyScalar(.8 + .24 * limite((y - .3) / .9)); }; };
 const madeira = (claro = '#b8793f', escuro = '#6a3d1f') => { const a = cor(escuro), b = cor(claro); return (x, y, z) => t.copy(a).lerp(b, .5 + .5 * Math.sin((x * 1.3 + z) * 46 + Math.sin(y * 13) * 1.6)); };

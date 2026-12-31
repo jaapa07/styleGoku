@@ -1,6 +1,6 @@
 // Sons do jogo. Os efeitos são feitos na hora; a música vem de arquivos que se repetem sem emenda.
 const AC = window.AudioContext || window.webkitAudioContext;
-const LACO = { trilha: 24 * 4 * 60 / 104, chefe: 24 * 4 * 60 / 138, ouro: 10, montanha: 60, palacio: 60 };     // duração exata de cada volta, em segundos
+const LACO = { trilha: 24 * 4 * 60 / 104, chefe: 24 * 4 * 60 / 138, ouro: 10, montanha: 60, palacio: 60, pantano: 60 };     // duração exata de cada volta, em segundos
 
 export function criarSom() {
   let c = null, mestre, efeitos, sala, musica, abafo, ruido, mudo = false, atual = null, querMusica = null; const vez = {}, arquivos = {};
@@ -109,6 +109,18 @@ export function criarSom() {
     escolhe: com(() => { [523, 659, 784, 1047, 1319].forEach((f, i) => nota(i * .05, .004, .45, f, f, .16, 'triangle', .5)); nota(0, .004, .5, 131, 131, .3, 'sine', .3); chiado(0, .12, .5, 1200, 7000, .2, 'highpass', 1, .4); }),
     carta: com(() => { chiado(0, .02, .16, 900, 3400, .8, 'bandpass', 1.2, .15); nota(.02, .002, .12, 880, 1100, .26, 'triangle', .25); nota(.1, .002, .14, 1320, 1330, .2, 'triangle', .25); }, 'carta', .04),
     cerco: com(sobe => { nota(0, .2, sobe ? 1.2 : 2.2, 58, 34, .55, 'sawtooth', .3); chiado(0, .15, sobe ? 1.4 : 2.4, sobe ? 1400 : 420, 160, sobe ? .62 : .38, 'lowpass', .8, .4); if (sobe) { soco(1.6, .4); chiado(.05, .05, .9, 700, 3200, .4, 'bandpass', .8, .4); } else for (const d of [0, .3, .6]) { nota(d, .005, .2, 932, 932, .15, 'square', .3); nota(d + .14, .005, .14, 698, 698, .15, 'square', .3); } }),
+    // pântano dos monstros
+    gosma: com(k => { const r = ac(.9, 1.12) * k; nota(0, .012, .13, 210 * r, 92 * r, .55, 'sine', .1); nota(.05, .01, .12, 150 * r, 330 * r, .3, 'sine', .15); chiado(0, .01, .13, 900 * r, 340, .5, 'lowpass', 5, .1); chiado(.03, .008, .07, 1900 * r, 700, .22, 'bandpass', 4, .1); }, 'gosma', .04),
+    casco: com(k => { const r = ac(.94, 1.07) * k; for (const [f, a, d] of [[260, .5, .08], [590, .42, .06], [1140, .26, .045]]) nota(0, .001, d, f * r, f * r * .9, a, 'triangle', .15); chiado(0, .001, .05, 2100, 700, .4, 'bandpass', 1.4); nota(0, .002, .12, 130, 52, .5); }, 'casco', .03),
+    folha: com(k => { const r = ac(.92, 1.1) * k; chiado(0, .004, .12, 3600 * r, 1200, .5, 'bandpass', 1.1); chiado(.03, .006, .1, 5400 * r, 2600, .25, 'highpass'); nota(0, .002, .1, 180 * r, 80, .5); }, 'folha', .03),
+    mordida: com(() => { chiado(0, .001, .05, 2600, 700, .9, 'bandpass', 1.6, .15); nota(0, .002, .16, 190, 52, .8); for (const h of [0, .035]) { nota(h, .001, .05, 1450, 1150, .3, 'square', .1); nota(h, .001, .06, 820, 640, .35, 'triangle', .1); } chiado(.06, .01, .18, 700, 260, .4, 'lowpass', 3); }, 'mordida', .06),
+    rugido: com(k => { const r = 1 / k; for (const [f, a] of [[78, .5], [117, .32], [59, .5]]) { nota(0, .09, .62 * r, f * k * 1.25, f * k * .72, a, 'sawtooth', .35); } chiado(0, .07, .6 * r, 620 * k, 240 * k, .8, 'bandpass', 2.2, .4); chiado(.05, .06, .45 * r, 1500 * k, 700 * k, .3, 'bandpass', 3, .4); nota(0, .05, .5 * r, 48, 34, .6, 'sine', .2); }, 'rugido', .12),
+    sibila: com(() => { chiado(0, .06, .4, 5200, 7600, .42, 'highpass', 1.2, .35); chiado(.04, .05, .34, 2600, 3900, .3, 'bandpass', 5, .3); nota(0, .05, .4, 140, 88, .24, 'sawtooth', .3); }, 'sibila', .12),
+    bufa: com(k => { chiado(0, .03, .16, 520 * k, 240, .8, 'bandpass', 1.6, .1); chiado(.2, .03, .2, 600 * k, 220, .9, 'bandpass', 1.6, .1); nota(.2, .02, .2, 96 * k, 58, .4, 'sawtooth', .1); }, 'bufa', .1),
+    agua: com(k => { chiado(0, .02, .5 * k, 1500, 420, .8, 'lowpass', .8, .3); chiado(.05, .06, .6 * k, 3400, 900, .4, 'bandpass', .8, .3); for (let i = 0; i < 7; i++) { const f = ac(380, 900); nota(.08 + i * .05, .006, .07, f, f * 1.7, .14, 'sine', .3); } nota(0, .006, .3, 96, 40, .6, 'sine', .2); }, 'agua', .1),
+    cuspe: com(() => { nota(0, .008, .12, 320, 880, .3, 'sine', .15); chiado(0, .008, .14, 1300, 3200, .55, 'bandpass', 2, .1); nota(0, .003, .1, 150, 70, .5); }, 'cuspe', .06),
+    cava: com(() => { chiado(0, .04, .5, 420, 200, .9, 'lowpass', 1.2, .1); for (let i = 0; i < 8; i++) nota(i * .05, .002, .06, ac(70, 130), 48, .4, 'triangle'); chiado(0, .02, .3, 1500, 700, .25, 'bandpass', 1); }, 'cava', .15),
+    laser: com(() => { nota(0, .004, .24, 1900, 260, .24, 'square', .25); nota(0, .004, .2, 2840, 420, .16, 'sawtooth', .25); chiado(0, .003, .12, 5200, 1500, .35, 'bandpass', 1.5, .2); nota(0, .003, .12, 160, 60, .5); }, 'laser', .05),
     combo: com(n => { const f = 520 * 2 ** (Math.min(n, 24) / 12); nota(0, .002, .09, f, f, .09, 'triangle'); }, 'combo', .02),
   };
 }
